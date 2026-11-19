@@ -1,0 +1,107 @@
+-- Class that represents 4 vectors over R
+local Vector4 = {}
+Vector4.__index = Vector4
+
+Vector4.__tostring = function(Vector)
+
+    return string.format("(%s, %s, %s, %s)", Vector.X, Vector.Y, Vector.Z, Vector.W)
+
+end
+
+Vector4.__add = function(VectorA, VectorB)
+
+    return Vector4.new(
+        VectorA.X + VectorB.X,
+        VectorA.Y + VectorB.Y,
+        VectorA.Z + VectorB.Z,
+        VectorA.W + VectorB.W
+    )
+
+end
+
+Vector4.__unm = function(VectorA)
+
+    return Vector4.new(
+        -VectorA.X,
+        -VectorA.Y,
+        -VectorA.Z,
+        -VectorA.W
+    )
+
+end
+
+Vector4.__sub = function(VectorA, VectorB)
+
+    return VectorA + -VectorB
+
+end
+
+Vector4.__mul = function(OperandA, OperandB)
+
+    local scalar = type(OperandA) == "number" and OperandA or (type(OperandB) == "number" and OperandB or nil)
+    local vector = OperandA == scalar and OperandB or OperandA
+
+    if not(scalar) then
+
+        error("A vector can only be multiplied by a number")
+
+    end
+
+    return Vector4.new(
+        vector.X * scalar,
+        vector.Y * scalar,
+        vector.Z * scalar,
+        vector.W * scalar
+    )
+
+end
+
+function Vector4.new(X, Y, Z, W)
+
+    if X and Y and Z then
+        
+        W = W or 1
+
+    end
+
+    local newVector4 = {}
+    newVector4.X = X or 0
+    newVector4.Y = Y or 0
+    newVector4.Z = Z or 0
+    newVector4.W = W or 0
+
+    setmetatable(newVector4, Vector4)
+    return newVector4
+
+end
+
+function Vector4:GetElements()
+
+    return {self.X, self.Y, self.Z, self.W}
+
+end
+
+function Vector4:Dot(OtherVector)
+
+    return self.X * OtherVector.X + self.Y * OtherVector.Y + self.Z * OtherVector.Z
+
+end
+
+function Vector4:Lerp(OtherVector, Alpha)
+
+    return self * (1 - Alpha) + Alpha * OtherVector
+
+end
+
+function Vector4:WDivide()
+
+    return Vector4.new(
+        self.X / self.W,
+        self.Y / self.W,
+        self.Z / self.W,
+        1
+    )
+
+end
+
+return Vector4

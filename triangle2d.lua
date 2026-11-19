@@ -1,0 +1,68 @@
+local Vector4 = require("vector4")
+
+local Triangle2D = {}
+Triangle2D.__index = Triangle2D
+
+function Triangle2D.new(Vertex1, Vertex2, Vertex3)
+
+    local newTriangle2D = {}
+    newTriangle2D.Vertex1 = Vertex1
+    newTriangle2D.Vertex2 = Vertex2
+    newTriangle2D.Vertex3 = Vertex3
+
+    newTriangle2D.VectorAB = newTriangle2D.Vertex2 - newTriangle2D.Vertex1
+    newTriangle2D.VectorBC = newTriangle2D.Vertex3 - newTriangle2D.Vertex2
+    newTriangle2D.VectorCA = newTriangle2D.Vertex1 - newTriangle2D.Vertex3
+
+    setmetatable(newTriangle2D, Triangle2D)
+    return newTriangle2D
+
+end
+
+--Returns whether the given point lies inside the triangle and whether the point lies on an edge of the triangle
+function Triangle2D:IsInTriangle(X, Y)
+
+    local vectorAB = self.VectorAB
+    local vectorAC = self.VectorAC
+    local vectorAPx = X - self.Vertex1.X
+    local vectorAPy = Y - self.Vertex1.Y
+    local coefficient1 = (vectorAPx * vectorAB.Y - vectorAPy * vectorAB.X) / (vectorAC.X * vectorAB.Y - vectorAC.Y * vectorAB.X)
+    local coefficient2 = (vectorAPx * vectorAC.Y - vectorAPy * vectorAC.X) / (vectorAB.X * vectorAC.Y - vectorAB.Y * vectorAC.X)
+    return coefficient1 > 0 and coefficient2 > 0 and coefficient1 + coefficient2 < 1, coefficient1 <= 0.01 or coefficient2 <= 0.01 or coefficient1 + coefficient2 >= 0.99
+
+end
+
+function Triangle2D:GetEdgeFunctions()
+
+    return function(X, Y)
+
+        return self.VectorAB.X * (Y - self.Vertex1.Y) - self.VectorAB.Y * (X - self.Vertex1.X)
+
+    end,
+
+    function(X, Y)
+
+        return self.VectorBC.X * (Y - self.Vertex2.Y) - self.VectorBC.Y * (X - self.Vertex2.X)
+
+    end,
+
+    function(X, Y)
+
+        return self.VectorCA.X * (Y - self.Vertex3.Y) - self.VectorCA.Y * (X - self.Vertex3.X)
+
+    end
+
+end
+
+--Returns the top-left and bottom-right positions of the smallest axis-aligned rectangle that encloses the triangle
+function Triangle2D:GetBoundingBox()
+
+    local minX = math.min(self.Vertex1.X, self.Vertex2.X, self.Vertex3.X)
+    local minY = math.min(self.Vertex1.Y, self.Vertex2.Y, self.Vertex3.Y)
+    local maxX = math.max(self.Vertex1.X, self.Vertex2.X, self.Vertex3.X)
+    local maxY = math.max(self.Vertex1.Y, self.Vertex2.Y, self.Vertex3.Y)
+    return Vector4.new(minX, minY), Vector4.new(maxX, maxY)
+
+end
+
+return Triangle2D
