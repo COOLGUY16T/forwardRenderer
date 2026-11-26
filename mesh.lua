@@ -4,8 +4,8 @@ local Mesh = {}
 Mesh.__index = Mesh
 
 --Creates a new mesh at the origin
---OriginVertices A list of the vertices of the mesh relative to the origin of the mesh
---Faces A list of tables that each represent a face and contain the indices of the vertices of that face
+--OriginVertices: A list of the vertices of the mesh relative to the origin of the mesh
+--Faces: A list of tables that each represent a face and contain the indices of the vertices of that face
 function Mesh.new(OriginVertices, Faces)
 
     local newMesh = {}
@@ -18,6 +18,7 @@ function Mesh.new(OriginVertices, Faces)
 
 end
 
+--Returns the Mesh's OriginVertices transformed by the Mesh's Transform
 function Mesh:GetTransformedVertices()
 
     local transformedVertices = {}

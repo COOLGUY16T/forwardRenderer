@@ -5,6 +5,9 @@ local Vector3 = require("vector3")
 local DistanceLight = {}
 DistanceLight.__index = DistanceLight
 
+--Creates a new DistanceLight with the given Direction and Intensity
+--Direction: The 3D direction of the DistanceLight
+--Intensity: The brightness of the DistanceLight
 function DistanceLight.new(Direction, Intensity)
 
     local newDistanceLight = {}
@@ -74,5 +77,6 @@ function DistanceLight:GetBrightness(Normal, Albedo)
     end
 
     Normal = Normal:Unit()
+    return Albedo / math.pi * self._Intensity * math.max(Normal:Dot(self._Direction), 0)
 
 end
