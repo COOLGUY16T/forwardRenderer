@@ -65,27 +65,38 @@ function Vector3.new(X, Y, Z)
 
 end
 
+--Returns a table containing the components of the Vector3
 function Vector3:GetElements()
 
     return {Vector3.X, Vector3.Y, Vector3.Z}
 
 end
 
+--Returns the dot product of the Vector3 and OtherVector
 function Vector3:Dot(OtherVector)
 
     return Vector3.X * OtherVector.X + Vector3.Y * OtherVector.Y + Vector3.Z * OtherVector.Z
 
 end
 
+--Interpolates between the two Vector3s, returning a Vector3 a fraction of the way between the Vector3 and OtherVector, given by Alpha
 function Vector3:Lerp(OtherVector, Alpha)
 
     return Vector3 * (1 - Alpha) + Alpha * OtherVector
 
 end
 
+--Returns the unit vector of the Vector3
 function Vector3:Unit()
 
     local magnitude = math.sqrt(self.X ^ 2 + self.Y ^ 2 + self.Z ^ 2)
+    
+    if magnitude == 1 then
+        
+        return Vector3.new(self.X, self.Y, self.Z)
+
+    end
+    
     return self * (1 / magnitude)
 
 end

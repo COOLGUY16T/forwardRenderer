@@ -75,24 +75,28 @@ function Vector4.new(X, Y, Z, W)
 
 end
 
+--Returns the components of the Vector4
 function Vector4:GetElements()
 
     return {self.X, self.Y, self.Z, self.W}
 
 end
 
+--Returns the dot product of the Vector4 and OtherVector (excluding the W components)
 function Vector4:Dot(OtherVector)
 
     return self.X * OtherVector.X + self.Y * OtherVector.Y + self.Z * OtherVector.Z
 
 end
 
+--Interpolates between the two Vector4s, returning a Vector4 a fraction of the way between the Vector4 and OtherVector, given by Alpha
 function Vector4:Lerp(OtherVector, Alpha)
 
     return self * (1 - Alpha) + Alpha * OtherVector
 
 end
 
+--Returns the Vector4 with every component divided by W
 function Vector4:WDivide()
 
     return Vector4.new(
