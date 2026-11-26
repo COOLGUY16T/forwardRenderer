@@ -4,32 +4,50 @@ local Mesh = {}
 Mesh.__index = Mesh
 
 --Creates a new mesh at the origin
---OriginVertices: A list of the vertices of the mesh relative to the origin of the mesh
---Faces: A list of tables that each represent a face and contain the indices of the vertices of that face
-function Mesh.new(OriginVertices, Faces)
+--Vertices: A table of the Vector4 vertices of the mesh relative to the origin of the mesh
+--FaceVertexIndices: A table where every group of 3 consecutive vertices represents the vertices of one face of the mesh
+--FaceNormals: A table of Vector4s where each Vector4 represents the normal of the corresponding face in FaceVertexIndices
+function Mesh.new(Vertices, FaceVertexIndices, FaceNormals)
 
     local newMesh = {}
-    newMesh.OriginVertices = OriginVertices
-    newMesh.Faces = Faces
-    newMesh.Transform = Matrix4.identity()
+    newMesh._Vertices = Vertices
+    newMesh.FaceVertexIndices = FaceVertexIndices
+    newMesh._FaceNormals = FaceNormals
+    newMesh.Visible = true
+    newMesh.Albedo = 0.18
 
     setmetatable(newMesh, Mesh)
     return newMesh
 
 end
 
---Returns the Mesh's OriginVertices transformed by the Mesh's Transform
-function Mesh:GetTransformedVertices()
+--Returns the Mesh's Vertices transformed by the Transform Matrix4
+function Mesh:GetTransformedVertices(Transform)
 
     local transformedVertices = {}
 
-    for index, vertex in pairs(self.OriginVertices) do
+    for index, vertex in pairs(self._Vertices) do
     
-        transformedVertices[index] = self.Transform * vertex
+        transformedVertices[index] = Transform * vertex
 
     end
 
     return transformedVertices
+
+end
+
+--Returns the Mesh's FaceNormals transformed by the Transform Matrix4
+function Mesh:GetTransformedNormals(Transform)
+
+    local transformedNormals = {}
+
+    for index, normal in pairs(self._FaceNormals) do
+    
+        transformedNormals[index] = Transform * normal
+
+    end
+
+    return transformedNormals
 
 end
 
