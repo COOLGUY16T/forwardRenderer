@@ -128,7 +128,7 @@ end
 
 function love.load()
 
-    local cube = Mesh.new(
+    local newCube1 = Mesh.new(
         {
             Vector4.new(-1,  1, -3),
             Vector4.new( 1,  1, -3),
@@ -138,20 +138,25 @@ function love.load()
             Vector4.new(-1,  1, -1),
             Vector4.new( 1,  1, -1),
             Vector4.new( 1, -1, -1),
-            Vector4.new(-1, -1, -1),
+            Vector4.new(-1, -1, -1)
         },
         {
-            {1, 2, 3, 4},--Front
-            {5, 6, 7, 8},--Back
-            {1, 2, 6, 5},--Top
-            {3, 4, 8, 7},--Bottom
-            {1, 5, 8, 4},--Left
-            {2, 6, 7, 3}--Right
+            1, 2, 3, --Front 1
+            3, 4, 1, --Font 2
+            5, 6, 7, --Back 1
+            7, 8, 5, --Back 2
+            1, 2, 6, --Top 1
+            6, 5, 1, --Top 2
+            3, 4, 8, --Bottom 1
+            8, 7, 3, --Bottom 2
+            1, 5, 8, --Left 1
+            8, 4, 1, --Left 2
+            2, 6, 7, --Right 1
+            7, 3, 2 --Right 2
         }
     )
-    table.insert(cubes, cube)
-
-    local cube = Mesh.new(
+    
+    local newCube2 = Mesh.new(
         {
             Vector4.new(-1,  1, -8),
             Vector4.new( 1,  1, -8),
@@ -164,15 +169,23 @@ function love.load()
             Vector4.new(-1, -1, -7),
         },
         {
-            {1, 2, 3, 4},--Front
-            {5, 6, 7, 8},--Back
-            {1, 2, 6, 5},--Top
-            {3, 4, 8, 7},--Bottom
-            {1, 5, 8, 4},--Left
-            {2, 6, 7, 3}--Right
+            1, 2, 3, --Front 1
+            3, 4, 1, --Font 2
+            5, 6, 7, --Back 1
+            7, 8, 5, --Back 2
+            1, 2, 6, --Top 1
+            6, 5, 1, --Top 2
+            3, 4, 8, --Bottom 1
+            8, 7, 3, --Bottom 2
+            1, 5, 8, --Left 1
+            8, 4, 1, --Left 2
+            2, 6, 7, --Right 1
+            7, 3, 2 --Right 2
         }
     )
-    table.insert(cubes, cube)
+
+    table.insert(cubes, newCube1)
+    table.insert(cubes, newCube2)
 
 end
 
