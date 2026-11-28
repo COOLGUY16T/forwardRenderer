@@ -1,9 +1,11 @@
 local love = love
 
 local Camera = require("camera")
+local DistanceLight = require("distanceLight")
 local Matrix4 = require("matrix4")
 local Mesh = require("mesh")
 local Triangle2D = require("triangle2d")
+local Vector3 = require("vector3")
 local Vector4 = require("vector4")
 
 local imageSizeX = 240
@@ -13,6 +15,8 @@ local image = love.graphics.newImage(imageData)
 
 local viewCam = Camera.new(70, 0.05, 50)
 viewCam.Transform = Matrix4.Translation(0, 0, 20) * viewCam.Transform
+
+local light = DistanceLight.new(Vector3.new(-1, -1, -1), 0.8)
 
 local cubes = {}
 
@@ -143,17 +147,26 @@ function love.load()
         {
             1, 2, 3, --Front 1
             3, 4, 1, --Font 2
-            5, 6, 7, --Back 1
-            7, 8, 5, --Back 2
-            1, 2, 6, --Top 1
-            6, 5, 1, --Top 2
-            3, 4, 8, --Bottom 1
-            8, 7, 3, --Bottom 2
-            1, 5, 8, --Left 1
-            8, 4, 1, --Left 2
+            7, 6, 5, --Back 1
+            5, 8, 7, --Back 2
+            6, 2, 1, --Top 1
+            1, 5, 6, --Top 2
+            8, 4, 3, --Bottom 1
+            3, 7, 8, --Bottom 2
+            8, 5, 1, --Left 1
+            1, 4, 8, --Left 2
             2, 6, 7, --Right 1
             7, 3, 2 --Right 2
-        }
+        },
+        {
+            Vector3.new(0, 0, -1),
+            Vector3.new(0, 0, 1),
+            Vector3.new(0, 1, 0),
+            Vector3.new(0, -1, 0),
+            Vector3.new(-1, 0, 0),
+            Vector3.new(1, 0, 0),
+        },
+        {1, 1, 2, 2, 3, 3, 4, 4, 5, 5, 6, 6}
     )
     
     local newCube2 = Mesh.new(
@@ -171,17 +184,26 @@ function love.load()
         {
             1, 2, 3, --Front 1
             3, 4, 1, --Font 2
-            5, 6, 7, --Back 1
-            7, 8, 5, --Back 2
-            1, 2, 6, --Top 1
-            6, 5, 1, --Top 2
-            3, 4, 8, --Bottom 1
-            8, 7, 3, --Bottom 2
-            1, 5, 8, --Left 1
-            8, 4, 1, --Left 2
+            7, 6, 5, --Back 1
+            5, 8, 7, --Back 2
+            6, 2, 1, --Top 1
+            1, 5, 6, --Top 2
+            8, 4, 3, --Bottom 1
+            3, 7, 8, --Bottom 2
+            8, 5, 1, --Left 1
+            1, 4, 8, --Left 2
             2, 6, 7, --Right 1
             7, 3, 2 --Right 2
-        }
+        },
+        {
+            Vector3.new(0, 0, -1),
+            Vector3.new(0, 0, 1),
+            Vector3.new(0, 1, 0),
+            Vector3.new(0, -1, 0),
+            Vector3.new(-1, 0, 0),
+            Vector3.new(1, 0, 0),
+        },
+        {1, 1, 2, 2, 3, 3, 4, 4, 5, 5, 6, 6}
     )
 
     table.insert(cubes, newCube1)
@@ -211,13 +233,15 @@ local function renderFrame()
         local transformedVertices = mesh:GetTransformedVertices()
 
         --Loop through each face of the mesh
-        for index1, index2, index3 in mesh:ThroughFaces() do
+        for faceIndex, vertexIndex1, vertexIndex2, vertexIndex3 in mesh:ThroughFaces() do
 
             local triVertices = {
-                transformedVertices[index1],
-                transformedVertices[index2],
-                transformedVertices[index3],
+                transformedVertices[vertexIndex1],
+                transformedVertices[vertexIndex2],
+                transformedVertices[vertexIndex3],
             }
+
+            local normal = mesh:GetNormal(faceIndex)
 
             --Convert each world space vertex to camera space, then to clip space
             local clipSpaceVertices = {}
@@ -295,7 +319,13 @@ local function renderFrame()
                                 depthBuffer[depthBufferIndex] = z
                                 local clampedX = math.min(math.max(x - 1, 0), imageSizeX - 1)
                                 local clampedY = math.min(math.max(y - 1, 0), imageSizeY - 1)
-                                imageData:setPixel(clampedX, clampedY, meshIndex == 1 and 1 or 0, 0, meshIndex == 1 and 0 or 1, 1)
+
+                                local brightness = light:GetBrightness(normal, 1)
+                                local r =  (meshIndex == 1 and 1 or 0) * brightness
+                                local g = 0
+                                local b = (meshIndex == 1 and 0 or 1) * brightness
+
+                                imageData:setPixel(clampedX, clampedY, r, g, b, 1)
 
                             end
 

@@ -64,7 +64,7 @@ end
 --Calculates the brightness value (0-1) of a surface illuminated by the DistanceLight using diffuse shading
 function DistanceLight:GetBrightness(Normal, Albedo)
 
-    if getmetatable(Normal) ~= "Vector3" then
+    if getmetatable(Normal) ~= Vector3 then
         
         error("Normal must be a Vector3")
 
@@ -80,3 +80,5 @@ function DistanceLight:GetBrightness(Normal, Albedo)
     return Albedo / math.pi * self._Intensity * math.max(Normal:Dot(self._Direction), 0)
 
 end
+
+return DistanceLight

@@ -55,34 +55,34 @@ end
 
 function Vector3.new(X, Y, Z)
 
-    local newVector4 = {}
-    newVector4.X = X or 0
-    newVector4.Y = Y or 0
-    newVector4.Z = Z or 0
+    local newVector3 = {}
+    newVector3.X = X or 0
+    newVector3.Y = Y or 0
+    newVector3.Z = Z or 0
 
-    setmetatable(newVector4, Vector3)
-    return newVector4
+    setmetatable(newVector3, Vector3)
+    return newVector3
 
 end
 
 --Returns a table containing the components of the Vector3
 function Vector3:GetElements()
 
-    return {Vector3.X, Vector3.Y, Vector3.Z}
+    return {self.X, self.Y, self.Z}
 
 end
 
 --Returns the dot product of the Vector3 and OtherVector
 function Vector3:Dot(OtherVector)
 
-    return Vector3.X * OtherVector.X + Vector3.Y * OtherVector.Y + Vector3.Z * OtherVector.Z
+    return self.X * OtherVector.X + self.Y * OtherVector.Y + self.Z * OtherVector.Z
 
 end
 
 --Interpolates between the two Vector3s, returning a Vector3 a fraction of the way between the Vector3 and OtherVector, given by Alpha
 function Vector3:Lerp(OtherVector, Alpha)
 
-    return Vector3 * (1 - Alpha) + Alpha * OtherVector
+    return self * (1 - Alpha) + Alpha * OtherVector
 
 end
 

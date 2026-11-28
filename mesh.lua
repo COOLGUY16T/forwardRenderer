@@ -6,13 +6,15 @@ Mesh.__index = Mesh
 --Creates a new mesh at the origin
 --Vertices: A table of the Vector4 vertices of the mesh relative to the origin of the mesh
 --FaceVertexIndices: A table where every group of 3 consecutive vertices represents the vertices of one face of the mesh
---FaceNormals: A table of Vector4s where each Vector4 represents the normal of the corresponding face in FaceVertexIndices
-function Mesh.new(Vertices, FaceVertexIndices, FaceNormals)
+--FaceNormals: A table of Vector3s where each Vector4 represents the normal of the corresponding face in FaceVertexIndices
+--FaceNormalIndices: A table of numbers where each number denotes the index of the normal in the FaceNormals table that the corresponding face in FaceVertexIndices has
+function Mesh.new(Vertices, FaceVertexIndices, FaceNormals, FaceNormalIndices)
 
     local newMesh = {}
     newMesh._Vertices = Vertices
     newMesh._FaceVertexIndices = FaceVertexIndices
-    newMesh._FaceNormals = FaceNormals
+    newMesh._Normals = FaceNormals
+    newMesh._FaceNormalIndices = FaceNormalIndices
     newMesh.Visible = true
     newMesh.Albedo = 0.18
 
@@ -36,18 +38,10 @@ function Mesh:GetTransformedVertices(Transform)
 
 end
 
---Returns the Mesh's FaceNormals transformed by the Transform Matrix4
-function Mesh:GetTransformedNormals(Transform)
+--Returns the normal of the Mesh's Nth face 
+function Mesh:GetNormal(N)
 
-    local transformedNormals = {}
-
-    for index, normal in pairs(self._FaceNormals) do
-    
-        transformedNormals[index] = Transform * normal
-
-    end
-
-    return transformedNormals
+    return self._Normals[self._FaceNormalIndices[N]]
 
 end
 
@@ -66,7 +60,7 @@ function Mesh:ThroughFaces()
 
         end
 
-        return self._FaceVertexIndices[faceIndex * 3 - 2], self._FaceVertexIndices[faceIndex * 3 - 1], self._FaceVertexIndices[faceIndex * 3]
+        return faceIndex, self._FaceVertexIndices[faceIndex * 3 - 2], self._FaceVertexIndices[faceIndex * 3 - 1], self._FaceVertexIndices[faceIndex * 3]
 
     end
 
