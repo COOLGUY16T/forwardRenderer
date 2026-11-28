@@ -88,6 +88,7 @@ Matrix4.__tostring = function(Matrix)
 
 end
 
+--Creates a 4x4 matrix with the given elements (M11, M12, M13, and M14 are the elements of the first row)
 function Matrix4.new(M11, M12, M13, M14, M21, M22, M23, M24, M31, M32, M33, M34, M41, M42, M43, M44)
 
     local newMatrix = {}
@@ -98,6 +99,7 @@ function Matrix4.new(M11, M12, M13, M14, M21, M22, M23, M24, M31, M32, M33, M34,
 
 end
 
+--Returns the 4x4 identity matrix
 function Matrix4.identity()
 
     return Matrix4.new(1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1)
@@ -146,6 +148,7 @@ function Matrix4.Rotation(AngleX, AngleY, AngleZ)
 
 end
 
+--Returns a matrix that represents a translation with the given components
 function Matrix4.Translation(X, Y, Z)
 
     return Matrix4.new(

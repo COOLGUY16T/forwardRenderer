@@ -195,9 +195,10 @@ local function renderFrame()
 
     imageData = love.image.newImageData(imageSizeX, imageSizeY)
 
-    local inverseTransform = viewCam.Transform:InverseTransform()
+    local cameraInverseTransform = viewCam.Transform:InverseTransform()
     local projectionMatrix = viewCam:ProjectionMatrix()
 
+    --Initialise the depth buffer
     local depthBuffer = {}
     for i = 1, imageSizeX * imageSizeY do
 
@@ -205,149 +206,127 @@ local function renderFrame()
 
     end
 
-    for cubeIndex, cube in ipairs(cubes) do
+    for meshIndex, mesh in ipairs(cubes) do
 
-        local transformedVertices = cube:GetTransformedVertices()
-        local allFacesScreenSpaceVertices = {}
-        
-        for _, face in pairs(cube.Faces) do
+        local transformedVertices = mesh:GetTransformedVertices()
+
+        --Loop through each face of the mesh
+        for index1, index2, index3 in mesh:ThroughFaces() do
+
+            local triVertices = {
+                transformedVertices[index1],
+                transformedVertices[index2],
+                transformedVertices[index3],
+            }
+
+            --Convert each world space vertex to camera space, then to clip space
+            local clipSpaceVertices = {}
             
-            local faceScreenSpaceVertices = {}
-            table.insert(allFacesScreenSpaceVertices, faceScreenSpaceVertices)
+            for index, vertex in pairs(triVertices) do
+            
+                clipSpaceVertices[index] = projectionMatrix * (cameraInverseTransform * vertex)
 
-            for vertexIndex = 2, #face - 1 do
+            end
 
-                local triVertices = {
-                    transformedVertices[face[1]],
-                    transformedVertices[face[vertexIndex]],
-                    transformedVertices[face[vertexIndex + 1]],
-                }
+            --Cut off the parts of the triangle that are outside the clipping cube
+            local clippedPolygon = clipPolygonAgainstAllPlanes(clipSpaceVertices)
+            local screenSpaceVertices = {}
 
-                local cameraSpaceVertices = {}
-                
-                for index, vertex in pairs(triVertices) do
-                
-                    cameraSpaceVertices[index] = inverseTransform * vertex
+            --Perform the perspective divide to convert to screen space
+            for index, vertex in pairs(clippedPolygon) do
+            
+                local normalised = vertex:WDivide()
+                screenSpaceVertices[index] = viewportTransform(normalised)
 
-                end
+            end
 
-                local clipSpaceVertices = {}
+            for index, vertex in pairs(screenSpaceVertices) do
 
-                for index, vertex in pairs(cameraSpaceVertices) do
-                
-                    clipSpaceVertices[index] = projectionMatrix * vertex
-
-                end
-
-                local clippedPolygon = clipPolygonAgainstAllPlanes(clipSpaceVertices)
-                local screenSpaceVertices = {}
-                for index, vertex in pairs(clippedPolygon) do
-                
-                    local normalised = vertex:WDivide()
-                    screenSpaceVertices[index] = viewportTransform(normalised)
-                    -- print(screenSpaceVertices[index])
+                if index == #screenSpaceVertices then
+                    
+                    goto continue
 
                 end
 
-                if vertexIndex == 2 then
+                local tri = Triangle2D.new(screenSpaceVertices[1], vertex, screenSpaceVertices[index + 1])
 
-                    for index, vertex in ipairs(screenSpaceVertices) do
+                local denominator = tri.VectorBC.Y * tri.VectorCA.X + tri.VectorBC.X * tri.VectorCA.Y
 
-                        table.insert(faceScreenSpaceVertices, vertex)
-                        
-                    end
+                local topLeft, bottomRight = tri:GetBoundingBox()
+                local edgeFunctions = {tri:GetEdgeFunctions()}
+                local edgeFunctionVectors = {tri.VectorAB, tri.VectorBC, tri.VectorCA}
+                local startEdgeFunctionValues = {}
+                local edgeFunctionValues = {}
+                local column = 1
 
-                else
-                        
-                    table.insert(faceScreenSpaceVertices, screenSpaceVertices[#screenSpaceVertices])
+                --Test each pixel in triangle's bounding box to see if it is in the triangle
+                for x = topLeft.X, bottomRight.X do
 
-                end
+                    for y = topLeft.Y, bottomRight.Y do
 
-                for index, vertex in pairs(screenSpaceVertices) do
-
-                    if index == #screenSpaceVertices then
-                        
-                        goto continue
-
-                    end
-
-                    local tri = Triangle2D.new(screenSpaceVertices[1], vertex, screenSpaceVertices[index + 1])
-
-                    local denominator = tri.VectorBC.Y * tri.VectorCA.X + tri.VectorBC.X * tri.VectorCA.Y
-
-                    local topLeft, bottomRight = tri:GetBoundingBox()
-                    local edgeFunctions = {tri:GetEdgeFunctions()}
-                    local edgeFunctionVectors = {tri.VectorAB, tri.VectorBC, tri.VectorCA}
-                    local startEdgeFunctionValues = {}
-                    local edgeFunctionValues = {}
-                    local column = 1
-
-                    for x = topLeft.X, bottomRight.X do
-
-                        for y = topLeft.Y, bottomRight.Y do
-
-                            --Calculate edge function values for first pixel
-                            if x == topLeft.X and y == topLeft.Y then
-                                
-                                for index, edgeFunction in ipairs(edgeFunctions) do
-                                
-                                    edgeFunctionValues[index] = edgeFunction(x, y)
-                                    startEdgeFunctionValues[index] = edgeFunctionValues[index]
-
-                                end
-
-                            end
-
-                            -- local isInTriangle, isEdge = tri:IsInTriangle(x, y)
-                            -- isEdge = false
-                            local isInTriangle = edgeFunctionValues[1] >= 0 and edgeFunctionValues[2] >= 0 and edgeFunctionValues[3] >= 0
-                            or edgeFunctionValues[1] <= 0 and edgeFunctionValues[2] <= 0 and edgeFunctionValues[3] <= 0
-                            if isInTriangle then
-
-                                local vertexAWeight = (-tri.VectorBC.Y * (x - tri.Vertex3.X) + tri.VectorBC.X * (y - tri.Vertex3.Y)) / denominator
-                                local vertexBWeight = (tri.VectorCA.Y * (x - tri.Vertex3.X) + tri.VectorCA.X * (y - tri.Vertex3.Y)) / denominator
-                                local vertexCWeight = 1 - vertexAWeight - vertexBWeight
-                                local z = vertexAWeight * tri.Vertex1.Z + vertexBWeight * tri.Vertex2.Z + vertexCWeight * tri.Vertex3.Z
-                                
-                                local depthBufferIndex = math.floor(y) * imageSizeX + math.floor(x)
-                                -- print(y, x)
-                                if z <= depthBuffer[depthBufferIndex] then
-
-                                    depthBuffer[depthBufferIndex] = z
-                                    local clampedX = math.min(math.max(x - 1, 0), imageSizeX - 1)
-                                    local clampedY = math.min(math.max(y - 1, 0), imageSizeY - 1)
-                                    -- imageData:setPixel(clampedX, clampedY, not(isEdge) and 1 or 0, not(isEdge) and 0 or 1, 0, 1)
-                                    imageData:setPixel(clampedX, clampedY, cubeIndex == 1 and 1 or 0, 0, cubeIndex == 1 and 0 or 1, 1)
-
-                                end
-
-                            end
-
-                            for index = 1, 3 do
+                        --Calculate edge function values for first fragment
+                        if x == topLeft.X and y == topLeft.Y then
                             
-                                edgeFunctionValues[index] = edgeFunctionValues[index] + edgeFunctionVectors[index].X
-                                
+                            for index, edgeFunction in ipairs(edgeFunctions) do
+                            
+                                edgeFunctionValues[index] = edgeFunction(x, y)
+                                startEdgeFunctionValues[index] = edgeFunctionValues[index]
+
                             end
 
                         end
 
+                        --Calculate if fragment is in triangle
+                        local isInTriangle = edgeFunctionValues[1] >= 0 and edgeFunctionValues[2] >= 0 and edgeFunctionValues[3] >= 0
+                        or edgeFunctionValues[1] <= 0 and edgeFunctionValues[2] <= 0 and edgeFunctionValues[3] <= 0
+                        if isInTriangle then
+
+                            --Calculate the fragment's depth by interpolating depth of each vertex of triangle
+                            local vertexAWeight = (-tri.VectorBC.Y * (x - tri.Vertex3.X) + tri.VectorBC.X * (y - tri.Vertex3.Y)) / denominator
+                            local vertexBWeight = (tri.VectorCA.Y * (x - tri.Vertex3.X) + tri.VectorCA.X * (y - tri.Vertex3.Y)) / denominator
+                            local vertexCWeight = 1 - vertexAWeight - vertexBWeight
+                            local z = vertexAWeight * tri.Vertex1.Z + vertexBWeight * tri.Vertex2.Z + vertexCWeight * tri.Vertex3.Z
+                            
+                            local depthBufferIndex = math.floor(y) * imageSizeX + math.floor(x)
+                           
+                            --Replace the fragment at this position if this fragment is closer to the camera
+                            if z <= depthBuffer[depthBufferIndex] then
+
+                                depthBuffer[depthBufferIndex] = z
+                                local clampedX = math.min(math.max(x - 1, 0), imageSizeX - 1)
+                                local clampedY = math.min(math.max(y - 1, 0), imageSizeY - 1)
+                                imageData:setPixel(clampedX, clampedY, meshIndex == 1 and 1 or 0, 0, meshIndex == 1 and 0 or 1, 1)
+
+                            end
+
+                        end
+
+                        --Increment edge function value so it is now the value of the edge function applied to the next fragment in the column
                         for index = 1, 3 do
                         
-                            edgeFunctionValues[index] = startEdgeFunctionValues[index] - column * edgeFunctionVectors[index].Y
-
+                            edgeFunctionValues[index] = edgeFunctionValues[index] + edgeFunctionVectors[index].X
+                            
                         end
-
-                        column = column + 1
 
                     end
 
-                    ::continue::
+                    --Increment edge function value so it is now the value of the edge function applied to the next fragment
+                    for index = 1, 3 do
+                    
+                        edgeFunctionValues[index] = startEdgeFunctionValues[index] - column * edgeFunctionVectors[index].Y
+
+                    end
+
+                    column = column + 1
 
                 end
+
+                ::continue::
 
             end
 
         end
+
     
     end
 

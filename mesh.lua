@@ -11,7 +11,7 @@ function Mesh.new(Vertices, FaceVertexIndices, FaceNormals)
 
     local newMesh = {}
     newMesh._Vertices = Vertices
-    newMesh.FaceVertexIndices = FaceVertexIndices
+    newMesh._FaceVertexIndices = FaceVertexIndices
     newMesh._FaceNormals = FaceNormals
     newMesh.Visible = true
     newMesh.Albedo = 0.18
@@ -21,14 +21,14 @@ function Mesh.new(Vertices, FaceVertexIndices, FaceNormals)
 
 end
 
---Returns the Mesh's Vertices transformed by the Transform Matrix4
+--Returns the Mesh's Vertices transformed by the given Transform Matrix4, or untransformed if no Transform is given
 function Mesh:GetTransformedVertices(Transform)
 
     local transformedVertices = {}
 
     for index, vertex in pairs(self._Vertices) do
     
-        transformedVertices[index] = Transform * vertex
+        transformedVertices[index] = Transform and Transform * vertex or vertex
 
     end
 
@@ -48,6 +48,27 @@ function Mesh:GetTransformedNormals(Transform)
     end
 
     return transformedNormals
+
+end
+
+--Returns an iterator that loops through every face of the Mesh, returning the indices of the next face of the Mesh each time it is called
+function Mesh:ThroughFaces()
+
+    local faceIndex = 0
+    local faceCount = math.floor(#self._FaceVertexIndices / 3)
+
+    return function()
+
+        faceIndex = faceIndex + 1
+        if faceIndex > faceCount then
+            
+            return
+
+        end
+
+        return self._FaceVertexIndices[faceIndex * 3 - 2], self._FaceVertexIndices[faceIndex * 3 - 1], self._FaceVertexIndices[faceIndex * 3]
+
+    end
 
 end
 
