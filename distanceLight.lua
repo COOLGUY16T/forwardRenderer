@@ -75,7 +75,7 @@ function DistanceLight:GetBrightness(Normal, Albedo)
         error("Albedo must be a Vector3")
 
     end
-
+    
     Normal = Normal:Unit()
     return Albedo / math.pi * self._Intensity * math.max(Normal:Dot(self._Direction), 0)
 

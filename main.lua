@@ -16,7 +16,7 @@ local image = love.graphics.newImage(imageData)
 local viewCam = Camera.new(70, 0.05, 50)
 viewCam.Transform = Matrix4.Translation(0, 0, 20) * viewCam.Transform
 
-local light = DistanceLight.new(Vector3.new(-1, -1, -1), 0.8)
+local light = DistanceLight.new(Vector3.new(0, 0, -1), 1)
 
 local cubes = {}
 
@@ -130,19 +130,23 @@ local function worldToPixelPosition(X, Y, Z)
 
 end
 
+local rotate = Matrix4.Rotation(0, math.rad(1), 0)
+
 function love.load()
+
+    viewCam.Transform = Matrix4.Rotation(9, math.rad(40), 0) * viewCam.Transform
 
     local newCube1 = Mesh.new(
         {
-            Vector4.new(-1,  1, -3),
-            Vector4.new( 1,  1, -3),
-            Vector4.new( 1, -1, -3),
-            Vector4.new(-1, -1, -3),
+            Vector4.new(-1,  2, -3),
+            Vector4.new( 1,  2, -3),
+            Vector4.new( 1, 0, -3),
+            Vector4.new(-1, 0, -3),
 
-            Vector4.new(-1,  1, -1),
-            Vector4.new( 1,  1, -1),
-            Vector4.new( 1, -1, -1),
-            Vector4.new(-1, -1, -1)
+            Vector4.new(-1,  2, -1),
+            Vector4.new( 1,  2, -1),
+            Vector4.new( 1, 0, -1),
+            Vector4.new(-1, 0, -1)
         },
         {
             1, 2, 3, --Front 1
@@ -211,8 +215,6 @@ function love.load()
 
 end
 
-local rotate = Matrix4.Rotation(0, math.rad(1), 0)
-
 local function renderFrame()
 
     imageData = love.image.newImageData(imageSizeX, imageSizeY)
@@ -242,6 +244,12 @@ local function renderFrame()
             }
 
             local normal = mesh:GetNormal(faceIndex)
+            local brightness = light:GetBrightness(normal, 1)
+            if faceIndex > 4 then
+
+                goto continue2
+                
+            end
 
             --Convert each world space vertex to camera space, then to clip space
             local clipSpaceVertices = {}
@@ -311,19 +319,27 @@ local function renderFrame()
                             local vertexCWeight = 1 - vertexAWeight - vertexBWeight
                             local z = vertexAWeight * tri.Vertex1.Z + vertexBWeight * tri.Vertex2.Z + vertexCWeight * tri.Vertex3.Z
                             
-                            local depthBufferIndex = math.floor(y) * imageSizeX + math.floor(x)
+                            local depthBufferIndex = math.floor(y) * imageSizeX + math.floor(x) + 1
                            
                             --Replace the fragment at this position if this fragment is closer to the camera
                             if z <= depthBuffer[depthBufferIndex] then
 
+                                
                                 depthBuffer[depthBufferIndex] = z
                                 local clampedX = math.min(math.max(x - 1, 0), imageSizeX - 1)
                                 local clampedY = math.min(math.max(y - 1, 0), imageSizeY - 1)
 
-                                local brightness = light:GetBrightness(normal, 1)
-                                local r =  (meshIndex == 1 and 1 or 0) * brightness
+                                local r = (meshIndex == 1 and 1 or 0) * brightness
                                 local g = 0
                                 local b = (meshIndex == 1 and 0 or 1) * brightness
+                                
+                                if brightness == 0 then
+                                    
+                                    -- r = 0
+                                    -- g = 1
+                                    -- b = 0
+
+                                end
 
                                 imageData:setPixel(clampedX, clampedY, r, g, b, 1)
 
@@ -355,11 +371,12 @@ local function renderFrame()
 
             end
 
+            ::continue2::
+
         end
 
-    
     end
-
+    
 end
 
 function love.update()
