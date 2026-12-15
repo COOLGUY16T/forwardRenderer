@@ -215,6 +215,12 @@ function love.load()
 
 end
 
+local function renderCube()
+
+    assert()
+
+end
+
 local function renderFrame()
 
     imageData = love.image.newImageData(imageSizeX, imageSizeY)
@@ -245,11 +251,6 @@ local function renderFrame()
 
             local normal = mesh:GetNormal(faceIndex)
             local brightness = light:GetBrightness(normal, 1)
-            if faceIndex > 4 then
-
-                goto continue2
-                
-            end
 
             --Convert each world space vertex to camera space, then to clip space
             local clipSpaceVertices = {}
@@ -282,7 +283,7 @@ local function renderFrame()
 
                 local tri = Triangle2D.new(screenSpaceVertices[1], vertex, screenSpaceVertices[index + 1])
 
-                local denominator = tri.VectorBC.Y * tri.VectorCA.X + tri.VectorBC.X * tri.VectorCA.Y
+                local denominator = tri.VectorBC.X * tri.VectorCA.Y - tri.VectorBC.Y * tri.VectorCA.X
 
                 local topLeft, bottomRight = tri:GetBoundingBox()
                 local edgeFunctions = {tri:GetEdgeFunctions()}
@@ -291,7 +292,7 @@ local function renderFrame()
                 local edgeFunctionValues = {}
                 local column = 1
 
-                --Test each pixel in triangle's bounding box to see if it is in the triangle
+                --Test each fragment in triangle's bounding box to see if it is in the triangle
                 for x = topLeft.X, bottomRight.X do
 
                     for y = topLeft.Y, bottomRight.Y do
@@ -301,7 +302,7 @@ local function renderFrame()
                             
                             for index, edgeFunction in ipairs(edgeFunctions) do
                             
-                                edgeFunctionValues[index] = edgeFunction(x, y)
+                                edgeFunctionValues[index] = edgeFunction(math.floor(x), math.floor(y))
                                 startEdgeFunctionValues[index] = edgeFunctionValues[index]
 
                             end
@@ -315,7 +316,7 @@ local function renderFrame()
 
                             --Calculate the fragment's depth by interpolating depth of each vertex of triangle
                             local vertexAWeight = (-tri.VectorBC.Y * (x - tri.Vertex3.X) + tri.VectorBC.X * (y - tri.Vertex3.Y)) / denominator
-                            local vertexBWeight = (tri.VectorCA.Y * (x - tri.Vertex3.X) + tri.VectorCA.X * (y - tri.Vertex3.Y)) / denominator
+                            local vertexBWeight = (-tri.VectorCA.Y * (x - tri.Vertex3.X) + tri.VectorCA.X * (y - tri.Vertex3.Y)) / denominator
                             local vertexCWeight = 1 - vertexAWeight - vertexBWeight
                             local z = vertexAWeight * tri.Vertex1.Z + vertexBWeight * tri.Vertex2.Z + vertexCWeight * tri.Vertex3.Z
                             
@@ -323,9 +324,9 @@ local function renderFrame()
                            
                             --Replace the fragment at this position if this fragment is closer to the camera
                             if z <= depthBuffer[depthBufferIndex] then
-
                                 
                                 depthBuffer[depthBufferIndex] = z
+                                
                                 local clampedX = math.min(math.max(x - 1, 0), imageSizeX - 1)
                                 local clampedY = math.min(math.max(y - 1, 0), imageSizeY - 1)
 
@@ -333,11 +334,12 @@ local function renderFrame()
                                 local g = 0
                                 local b = (meshIndex == 1 and 0 or 1) * brightness
                                 
+                                --Make faces that are completely black easy to spot
                                 if brightness == 0 then
                                     
-                                    -- r = 0
-                                    -- g = 1
-                                    -- b = 0
+                                    r = 0
+                                    g = 1
+                                    b = 0
 
                                 end
 
@@ -350,7 +352,7 @@ local function renderFrame()
                         --Increment edge function value so it is now the value of the edge function applied to the next fragment in the column
                         for index = 1, 3 do
                         
-                            edgeFunctionValues[index] = edgeFunctionValues[index] + edgeFunctionVectors[index].X
+                            edgeFunctionValues[index] = edgeFunctionValues[index] + math.floor(edgeFunctionVectors[index].X)
                             
                         end
 
@@ -359,7 +361,7 @@ local function renderFrame()
                     --Increment edge function value so it is now the value of the edge function applied to the next fragment
                     for index = 1, 3 do
                     
-                        edgeFunctionValues[index] = startEdgeFunctionValues[index] - column * edgeFunctionVectors[index].Y
+                        edgeFunctionValues[index] = startEdgeFunctionValues[index] - column * math.floor(edgeFunctionVectors[index].Y)
 
                     end
 
