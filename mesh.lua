@@ -26,6 +26,8 @@ end
 --Returns the Mesh's Vertices transformed by the given Transform Matrix4, or untransformed if no Transform is given
 function Mesh:GetTransformedVertices(Transform)
 
+    assert(getmetatable("Transform") == Matrix4, "Transform must be a Matrix4")
+
     local transformedVertices = {}
 
     for index, vertex in pairs(self._Vertices) do

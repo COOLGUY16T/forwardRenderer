@@ -41,12 +41,8 @@ Vector4.__mul = function(OperandA, OperandB)
     local scalar = type(OperandA) == "number" and OperandA or (type(OperandB) == "number" and OperandB or nil)
     local vector = OperandA == scalar and OperandB or OperandA
 
-    if not(scalar) then
-
-        error("A vector can only be multiplied by a number")
-
-    end
-
+    assert(scalar, "A vector can only be multiplied by a number")
+    
     return Vector4.new(
         vector.X * scalar,
         vector.Y * scalar,

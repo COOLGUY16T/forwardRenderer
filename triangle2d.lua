@@ -5,6 +5,12 @@ Triangle2D.__index = Triangle2D
 
 function Triangle2D.new(Vertex1, Vertex2, Vertex3)
 
+    for i, vertex in pairs({Vertex1, Vertex2, Vertex3}) do
+    
+        assert(getmetatable(vertex) == Vector4, "Vertex" .. i .. " must be a Vector4.")
+
+    end
+
     local newTriangle2D = {}
     newTriangle2D.Vertex1 = Vertex1
     newTriangle2D.Vertex2 = Vertex2
@@ -21,6 +27,8 @@ end
 
 --Returns whether the given point lies inside the triangle and whether the point lies on an edge of the triangle
 function Triangle2D:IsInTriangle(X, Y)
+
+    assert(type(X) == "number" and type(Y) == "number", "X and Y must be numbers")
 
     local vectorAB = self.VectorAB
     local vectorAC = self.VectorAC

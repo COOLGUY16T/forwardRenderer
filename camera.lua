@@ -6,12 +6,9 @@ local Camera = {}
 Camera.__index = Camera
 
 function Camera.new(FovAngle, NearPlaneDistance, FarPlaneDistance)
-    
-    if NearPlaneDistance >= FarPlaneDistance then
-        
-        error("NearPlaneDistance must be less than FarPlaneDistance.")
 
-    end
+    assert(NearPlaneDistance >= FarPlaneDistance, "NearPlaneDistance must be less than FarPlaneDistance.")
+    assert(NearPlaneDistance >= 0.005)
 
     local newCamera = {}
     newCamera.FovAngle = FovAngle --The horizontal complete (not half) angle

@@ -335,13 +335,13 @@ local function renderFrame()
                                 local b = (meshIndex == 1 and 0 or 1) * brightness
                                 
                                 --Make faces that are completely black easy to spot
-                                if brightness == 0 then
+                                -- if brightness == 0 then
                                     
-                                    r = 0
-                                    g = 1
-                                    b = 0
+                                --     r = 0
+                                --     g = 1
+                                --     b = 0
 
-                                end
+                                -- end
 
                                 imageData:setPixel(clampedX, clampedY, r, g, b, 1)
 
@@ -381,9 +381,13 @@ local function renderFrame()
     
 end
 
+local x = 0
+
 function love.update()
 
-    viewCam.Transform = rotate * viewCam.Transform
+    -- viewCam.Transform = rotate * viewCam.Transform
+    light:SetDirection(Vector3.new(math.cos(math.rad(math.floor(x))), 0, math.sin(math.rad(math.floor(x)))))
+    x = x + 1
     -- viewCam.Transform.Elements[12] = viewCam.Transform.Elements[12] - 0.01
 
 end
@@ -404,6 +408,9 @@ function love.draw()
 
     local width, height = love.graphics.getDimensions()
     image:replacePixels(imageData)
+    love.graphics.setColor(0.05, 0.05, 0.05, 1)
+    love.graphics.rectangle("fill", 0, 0, imageSizeX,imageSizeY)
+    love.graphics.setColor(1, 1, 1, 1)
     love.graphics.draw(image, 0, 0, 0, 1, 1)--width / imageSizeX, height / imageSizeY)
 
 end
