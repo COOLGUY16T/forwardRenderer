@@ -299,3 +299,5 @@ end
 -- The string is formed by elements separated by null characters ("\0").
 -- The elements are sequential:
 -- label_a \0 pattern_a \0 label_b \0 pattern_b (...)
+
+return FileWindow

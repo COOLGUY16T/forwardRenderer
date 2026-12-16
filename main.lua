@@ -8,6 +8,8 @@ local Triangle2D = require("triangle2d")
 local Vector3 = require("vector3")
 local Vector4 = require("vector4")
 
+local FileWindow = require("fileWindow")
+
 local imageSizeX = 240
 local imageSizeY = 240
 local imageData = love.image.newImageData(imageSizeX, imageSizeY)
@@ -212,6 +214,9 @@ function love.load()
 
     table.insert(cubes, newCube1)
     table.insert(cubes, newCube2)
+
+    local path = FileWindow.Open("Select an OBJ file to load", "OBJ Files (*.obj)\0*.obj\0All files (*.*)\0*.*", 1)
+    print(path)
 
 end
 
