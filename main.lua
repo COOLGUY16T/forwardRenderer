@@ -221,6 +221,106 @@ local function renderCube()
 
 end
 
+local function drawTriangle(ImageData, Triangle, R, G, B)
+
+    assert(type(ImageData) == "userdata" and ImageData:typeOf("ImageData"), "ImageData must be an ImageData.")
+    assert(getmetatable(Triangle) == Triangle2D, "Triangle must be a Triangle2D.")
+    for _, part in pairs({R, G, B}) do
+    
+        assert(type(part) == "number", "R, G, and B must be numbers.")
+
+    end
+    
+    local denominator = Triangle.VectorBC.X * Triangle.VectorCA.Y - Triangle.VectorBC.Y * Triangle.VectorCA.X
+
+    local topLeft, bottomRight = Triangle:GetBoundingBox()
+    local edgeFunctions = {Triangle:GetEdgeFunctions()}
+    local edgeFunctionVectors = {Triangle.VectorAB, Triangle.VectorBC, Triangle.VectorCA}
+    local startEdgeFunctionValues = {}
+    local edgeFunctionValues = {}
+    local column = 1
+
+    --Test each fragment in triangle's bounding box to see if it is in the triangle
+    for x = topLeft.X, bottomRight.X do
+
+        for y = topLeft.Y, bottomRight.Y do
+
+            --Calculate edge function values for first fragment
+            if x == topLeft.X and y == topLeft.Y then
+                
+                for index, edgeFunction in ipairs(edgeFunctions) do
+                
+                    edgeFunctionValues[index] = edgeFunction(math.floor(x), math.floor(y))
+                    startEdgeFunctionValues[index] = edgeFunctionValues[index]
+
+                end
+
+            end
+
+            --Calculate if fragment is in triangle
+            local isInTriangle = edgeFunctionValues[1] >= 0 and edgeFunctionValues[2] >= 0 and edgeFunctionValues[3] >= 0
+            or edgeFunctionValues[1] <= 0 and edgeFunctionValues[2] <= 0 and edgeFunctionValues[3] <= 0
+            if isInTriangle then
+
+                --Calculate the fragment's depth by interpolating depth of each vertex of triangle
+                local vertexAWeight = (-Triangle.VectorBC.Y * (x - Triangle.Vertex3.X) + Triangle.VectorBC.X * (y - Triangle.Vertex3.Y)) / denominator
+                local vertexBWeight = (-Triangle.VectorCA.Y * (x - Triangle.Vertex3.X) + Triangle.VectorCA.X * (y - Triangle.Vertex3.Y)) / denominator
+                local vertexCWeight = 1 - vertexAWeight - vertexBWeight
+                local z = vertexAWeight * Triangle.Vertex1.Z + vertexBWeight * Triangle.Vertex2.Z + vertexCWeight * Triangle.Vertex3.Z
+                
+                local depthBufferIndex = math.floor(y) * imageSizeX + math.floor(x) + 1
+                
+                --Replace the fragment at this position if this fragment is closer to the camera
+                if z <= depthBuffer[depthBufferIndex] then
+                    
+                    depthBuffer[depthBufferIndex] = z
+                    
+                    local clampedX = math.min(math.max(x - 1, 0), imageSizeX - 1)
+                    local clampedY = math.min(math.max(y - 1, 0), imageSizeY - 1)
+
+                    local r = (meshIndex == 1 and 1 or 0) * brightness
+                    local g = 0
+                    local b = (meshIndex == 1 and 0 or 1) * brightness
+                    
+                    --Make faces that are completely black easy to spot
+                    -- if brightness == 0 then
+                        
+                    --     r = 0
+                    --     g = 1
+                    --     b = 0
+
+                    -- end
+
+                    imageData:setPixel(clampedX, clampedY, r, g, b, 1)
+
+                end
+
+            end
+
+            --Increment edge function value so it is now the value of the edge function applied to the next fragment in the column
+            for index = 1, 3 do
+            
+                edgeFunctionValues[index] = edgeFunctionValues[index] + math.floor(edgeFunctionVectors[index].X)
+                
+            end
+
+        end
+
+        --Increment edge function value so it is now the value of the edge function applied to the next fragment
+        for index = 1, 3 do
+        
+            edgeFunctionValues[index] = startEdgeFunctionValues[index] - column * math.floor(edgeFunctionVectors[index].Y)
+
+        end
+
+        column = column + 1
+
+    end
+
+    ::continue::
+
+end
+
 local function renderFrame()
 
     imageData = love.image.newImageData(imageSizeX, imageSizeY)
