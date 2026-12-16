@@ -26,7 +26,7 @@ end
 --Returns the Mesh's Vertices transformed by the given Transform Matrix4, or untransformed if no Transform is given
 function Mesh:GetTransformedVertices(Transform)
 
-    assert(getmetatable("Transform") == Matrix4, "Transform must be a Matrix4")
+    assert(getmetatable(Transform) == Matrix4 or not(Transform), "Transform must be a Matrix4 or nil")
 
     local transformedVertices = {}
 
@@ -45,7 +45,7 @@ function Mesh:GetNormal(N)
 
     assert(type(N) == "number", "N must be a number.")
 
-    return table.clone(self._Normals[self._FaceNormalIndices[N]])
+    return self._Normals[self._FaceNormalIndices[N]]
 
 end
 

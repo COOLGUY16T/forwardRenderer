@@ -7,7 +7,7 @@ Camera.__index = Camera
 
 function Camera.new(FovAngle, NearPlaneDistance, FarPlaneDistance)
 
-    assert(NearPlaneDistance >= FarPlaneDistance, "NearPlaneDistance must be less than FarPlaneDistance.")
+    assert(NearPlaneDistance <= FarPlaneDistance, "NearPlaneDistance must be less than FarPlaneDistance.")
     assert(NearPlaneDistance >= 0.005, "NearPlaneDistance must be greater than 0.005.")
     assert(FarPlaneDistance <= 2000, "FarPlaneDistance must be less than 2000.")
     assert(0 < FovAngle and FovAngle < 90, "FovAngle must be between 0 and 90 exclusive.")
