@@ -16,7 +16,7 @@ function Mesh.new(Vertices, FaceVertexIndices, FaceNormals, FaceNormalIndices)
     newMesh._Normals = FaceNormals
     newMesh._FaceNormalIndices = FaceNormalIndices
     newMesh.Visible = true
-    newMesh.Albedo = 0.18
+    newMesh._Albedo = 0.18
 
     setmetatable(newMesh, Mesh)
     return newMesh
@@ -43,7 +43,9 @@ end
 --Returns the normal of the Mesh's Nth face 
 function Mesh:GetNormal(N)
 
-    return self._Normals[self._FaceNormalIndices[N]]
+    assert(type(N) == "number", "N must be a number.")
+
+    return table.clone(self._Normals[self._FaceNormalIndices[N]])
 
 end
 
@@ -65,6 +67,20 @@ function Mesh:ThroughFaces()
         return faceIndex, self._FaceVertexIndices[faceIndex * 3 - 2], self._FaceVertexIndices[faceIndex * 3 - 1], self._FaceVertexIndices[faceIndex * 3]
 
     end
+
+end
+
+function Mesh:GetAlbedo()
+
+    return self._Albedo
+
+end
+
+function Mesh:SetAlbedo(Albedo)
+
+    assert(type(Albedo) == "number", "Albedo must be a number.")
+    Albedo = math.min(1, math.max(0, Albedo))
+    self._Albedo = Albedo
 
 end
 

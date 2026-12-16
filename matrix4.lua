@@ -40,7 +40,7 @@ Matrix4.__mul = function(Operand1, Operand2)
 
     for _, operand in pairs({Operand1, Operand2}) do
 
-        if getmetatable(operand) ~= Vector4 and getmetatable(operand) ~= Matrix4 then
+        if getmetatable(operand) ~= Vector4 then
 
             error("Operands of multiplication must be Matrix4 or Vector4")
 

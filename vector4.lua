@@ -42,7 +42,7 @@ Vector4.__mul = function(OperandA, OperandB)
     local vector = OperandA == scalar and OperandB or OperandA
 
     assert(scalar, "A vector can only be multiplied by a number")
-    
+
     return Vector4.new(
         vector.X * scalar,
         vector.Y * scalar,
@@ -57,6 +57,12 @@ function Vector4.new(X, Y, Z, W)
     if X and Y and Z then
         
         W = W or 1
+
+    end
+
+    for _, element in pairs({X, Y, Z, W}) do
+    
+        assert(type(element) == "number", "All components of a Vector4 must be numbers.")
 
     end
 
