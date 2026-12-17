@@ -101,4 +101,15 @@ function Vector3:Unit()
 
 end
 
+--Returns the cross product of Vector3 and OtherVector
+function Vector3:Cross(OtherVector)
+
+    return Vector3.new(
+        self.Y * OtherVector.Z - self.Z * OtherVector.Y,
+        self.Z * OtherVector.X - self.X * OtherVector.Z,
+        self.X * OtherVector.Y - self.Y * OtherVector.X
+    )
+
+end
+
 return Vector3

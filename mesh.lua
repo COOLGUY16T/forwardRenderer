@@ -8,13 +8,15 @@ Mesh.__index = Mesh
 --FaceVertexIndices: A table where every group of 3 consecutive vertices represents the vertices of one face of the mesh
 --FaceNormals: A table of Vector3s where each Vector4 represents the normal of the corresponding face in FaceVertexIndices
 --FaceNormalIndices: A table of numbers where each number denotes the index of the normal in the FaceNormals table that the corresponding face in FaceVertexIndices has
-function Mesh.new(Vertices, FaceVertexIndices, FaceNormals, FaceNormalIndices)
+--Name: An optional name for the mesh
+function Mesh.new(Vertices, FaceVertexIndices, FaceNormals, FaceNormalIndices, Name)
 
     local newMesh = {}
     newMesh._Vertices = Vertices
     newMesh._FaceVertexIndices = FaceVertexIndices
     newMesh._Normals = FaceNormals
     newMesh._FaceNormalIndices = FaceNormalIndices
+    newMesh.Name = Name
     newMesh.Visible = true
     newMesh._Albedo = 0.18
 
