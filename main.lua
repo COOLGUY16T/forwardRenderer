@@ -9,6 +9,7 @@ local Vector3 = require("vector3")
 local Vector4 = require("vector4")
 
 local FileWindow = require("fileWindow")
+local ObjParser = require("objParser")
 
 local imageSizeX = 240
 local imageSizeY = 240
