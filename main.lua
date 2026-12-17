@@ -135,6 +135,29 @@ end
 
 local rotate = Matrix4.Rotation(0, math.rad(1), 0)
 
+local function importObj()
+
+    local fileName = FileWindow.Open("Select an OBJ file to load", "OBJ Files (*.obj)\0*.obj\0All files (*.*)\0*.*", 1)
+    local file = io.open(fileName)
+
+    if not(file) then
+        
+        print("File \"" .. file .. "\" does not exist or cannot be opened.")
+        return
+
+    end
+
+    local data = file:read("a")
+    local fileMeshes = ObjParser.ToMeshes(fileName)
+    for _, mesh in pairs(fileMeshes) do
+    
+        print(mesh.Name)
+        table.insert(cubes, mesh)
+
+    end
+
+end
+
 function love.load()
 
     viewCam.Transform = Matrix4.Rotation(9, math.rad(40), 0) * viewCam.Transform
@@ -213,11 +236,10 @@ function love.load()
         {1, 1, 2, 2, 3, 3, 4, 4, 5, 5, 6, 6}
     )
 
-    table.insert(cubes, newCube1)
-    table.insert(cubes, newCube2)
+    -- table.insert(cubes, newCube1)
+    -- table.insert(cubes, newCube2)
 
-    local path = FileWindow.Open("Select an OBJ file to load", "OBJ Files (*.obj)\0*.obj\0All files (*.*)\0*.*", 1)
-    print(path)
+    importObj()
 
 end
 

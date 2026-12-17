@@ -1,5 +1,6 @@
 local Mesh = require("mesh")
 local Vector3 = require("Vector3")
+local Vector4 = require("Vector4")
 
 local ObjParser = {}
 
@@ -29,10 +30,10 @@ function string.split(Str, Separator)
 end
 
 --Returns the key of the first occurrence of Value in the table, or nil if none exists
-function table.key(Value)
+function table.key(Table, Value)
 
     assert(Value, "Value must not be nil.")
-    for key, v in pairs(Value) do
+    for key, v in pairs(Table) do
     
         if v == Value then
             
@@ -75,7 +76,7 @@ local function getVerticesAndNormals(FileName)
             end
 
             assert(tonumber(part), "Component " .. (partIndex - 1) .. " of " .. command .. " on line " .. lineIndex .. " in " .. FileName .. " is not a number.")
-            table.insert(numberParts, tonumberpart)
+            table.insert(numberParts, tonumber(part))
 
             ::partContinue::
 
@@ -95,19 +96,40 @@ local function getVerticesAndNormals(FileName)
 end
 
 local function getTriNormal(Vertices, VertexNormals)
-
     
+    -- Calculate vector perpendicular to edges
+    local crossProduct = (Vertices[2] - Vertices[1]):Cross(Vertices[3] - Vertices[1])
+    if not(VertexNormals) then
+        
+        return crossProduct:Unit()
+
+    end
+
+    -- Flip the vector if it is the opposite direction to the vertex normals
+    local givenNormalsAverage = (1 / 3) * (VertexNormals[1] + VertexNormals[2] + VertexNormals[3])
+    local dotProduct = crossProduct:Dot(givenNormalsAverage)
+    if dotProduct < 0 then
+        
+        crossProduct = -crossProduct
+
+    end
+
+    return crossProduct:Unit()
 
 end
 
 --Returns a table of meshes created from the OBJ file at the given path
 function ObjParser.ToMeshes(FileName)
 
+    local createdMeshes = {}
+
     assert(type(FileName) == "string", "FileName must be a string.")
     local globalVertices, globalNormals = getVerticesAndNormals(FileName)
+
     local currentMeshName = ""
     local meshVertices = {}
     local meshFaceNormals = {}
+    local meshFaceNormalIndices = {}
     local meshFaceVertexIndices = {}
 
     -- Dictionary that maps the global file-level index of a vertex (the key) to the the mesh-level index of that vertex (the value)
@@ -117,15 +139,39 @@ function ObjParser.ToMeshes(FileName)
 
     local lineIndex = 1
 
+    -- Instantiates a Mesh from the collected information and clears all of the tables
     local function finishCurrentObject()
 
+        local vertices4d = {}
+        for index, vertex3 in pairs(meshVertices) do
+        
+            table.insert(vertices4d, Vector4.new(unpack(vertex3:GetElements())))
 
+        end
+        local newMesh = Mesh.new(
+            vertices4d,
+            meshFaceVertexIndices,
+            meshFaceNormals,
+            meshFaceNormalIndices,
+            currentMeshName
+        )
+        table.insert(createdMeshes, newMesh)
+
+        for _, list in pairs({meshVertices, meshFaceNormals, meshFaceNormalIndices, meshFaceVertexIndices, globalToMeshVertexIndexMapping, fileToGlobalVertexIndexMapping}) do
+        
+            for key in pairs(list) do
+            
+                list[key] = nil
+
+            end
+
+        end
 
     end
 
     for line in io.lines(FileName) do
     
-        local parts = string.split(line)
+        local parts = string.split(line, " ")
         local command = parts[1]
         
         -- Skip comments
@@ -159,17 +205,17 @@ function ObjParser.ToMeshes(FileName)
             for index = 2, #parts do
             
                 local vertexInfo = string.split(parts[index], "/")
-                local positionIndex = vertexInfo[1]
+                local positionIndex = tonumber(vertexInfo[1])
 
                 -- Check that vertex information contains at least a position
-                assert(positionIndex and #positionIndex > 0, "positionIndex must exist.")
+                assert(positionIndex and #tostring(positionIndex) > 0, "positionIndex must exist.")
                 
                 -- Add this vertex to the mesh if it hasn't been added already
                 if not(globalToMeshVertexIndexMapping[positionIndex]) then
                     
-                    table.insert(meshVertices, globalVertices[positionIndex])
-                    globalToMeshVertexIndexMapping[positionIndex] = #meshVertices
-                    fileToGlobalVertexIndexMapping[#meshVertices] = positionIndex
+                    globalToMeshVertexIndexMapping[positionIndex] = #meshVertices + 1
+                    fileToGlobalVertexIndexMapping[#meshVertices + 1] = positionIndex
+
                     table.insert(meshVertices, Vector3.new(unpack(globalVertices[positionIndex])))
 
                 end
@@ -193,13 +239,29 @@ function ObjParser.ToMeshes(FileName)
                 local triVertexNormals = {}
 
                 for _, meshVertexIndex in pairs(triVertexIndices) do
-                
-                    table.insert(triVertices, globalVertices[fileToGlobalVertexIndexMapping[meshVertexIndex]])
+
+                    table.insert(triVertices, Vector3.new(unpack(globalVertices[fileToGlobalVertexIndexMapping[meshVertexIndex]])))
                     table.insert(triVertexNormals, faceVertexNormals[meshVertexIndex])
+                    table.insert(meshFaceVertexIndices, meshVertexIndex)
 
                 end
 
                 local triNormal = getTriNormal(triVertices, #triVertexNormals ~= 0 and triVertexNormals or nil)
+                
+                -- If the normal already exists in the meshFaceNormals table, use its index
+                -- otherwise, add this normal to the meshFaceNormals table and use the new index
+                local normalIndex = table.key(meshFaceNormals, triNormal)
+                if normalIndex then
+                    
+                    table.insert(meshFaceNormalIndices, normalIndex)
+                    
+                else
+                    
+                    table.insert(meshFaceNormals, triNormal)
+                    table.insert(meshFaceNormalIndices, #meshFaceNormals)
+
+
+                end
 
             end
 
@@ -209,6 +271,10 @@ function ObjParser.ToMeshes(FileName)
         lineIndex = lineIndex + 1
 
     end
+
+    finishCurrentObject()
+
+    return createdMeshes
 
 end
 

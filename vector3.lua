@@ -53,6 +53,12 @@ Vector3.__mul = function(OperandA, OperandB)
 
 end
 
+Vector3.__eq = function(VectorA, VectorB)
+
+    return getmetatable(VectorA) == getmetatable(VectorB) and VectorA.X == VectorB.X and VectorA.Y == VectorB.Y and VectorA.Z == VectorB.Z
+
+end
+
 function Vector3.new(X, Y, Z)
 
     local newVector3 = {}
