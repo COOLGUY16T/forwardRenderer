@@ -162,79 +162,79 @@ function love.load()
 
     viewCam.Transform = Matrix4.Rotation(9, math.rad(40), 0) * viewCam.Transform
 
-    local newCube1 = Mesh.new(
-        {
-            Vector4.new(-1,  2, -3),
-            Vector4.new( 1,  2, -3),
-            Vector4.new( 1, 0, -3),
-            Vector4.new(-1, 0, -3),
+    -- local newCube1 = Mesh.new(
+    --     {
+    --         Vector4.new(-1,  2, -3),
+    --         Vector4.new( 1,  2, -3),
+    --         Vector4.new( 1, 0, -3),
+    --         Vector4.new(-1, 0, -3),
 
-            Vector4.new(-1,  2, -1),
-            Vector4.new( 1,  2, -1),
-            Vector4.new( 1, 0, -1),
-            Vector4.new(-1, 0, -1)
-        },
-        {
-            1, 2, 3, --Front 1
-            3, 4, 1, --Font 2
-            7, 6, 5, --Back 1
-            5, 8, 7, --Back 2
-            6, 2, 1, --Top 1
-            1, 5, 6, --Top 2
-            8, 4, 3, --Bottom 1
-            3, 7, 8, --Bottom 2
-            8, 5, 1, --Left 1
-            1, 4, 8, --Left 2
-            2, 6, 7, --Right 1
-            7, 3, 2 --Right 2
-        },
-        {
-            Vector3.new(0, 0, -1),
-            Vector3.new(0, 0, 1),
-            Vector3.new(0, 1, 0),
-            Vector3.new(0, -1, 0),
-            Vector3.new(-1, 0, 0),
-            Vector3.new(1, 0, 0),
-        },
-        {1, 1, 2, 2, 3, 3, 4, 4, 5, 5, 6, 6}
-    )
+    --         Vector4.new(-1,  2, -1),
+    --         Vector4.new( 1,  2, -1),
+    --         Vector4.new( 1, 0, -1),
+    --         Vector4.new(-1, 0, -1)
+    --     },
+    --     {
+    --         1, 2, 3, --Front 1
+    --         3, 4, 1, --Font 2
+    --         7, 6, 5, --Back 1
+    --         5, 8, 7, --Back 2
+    --         6, 2, 1, --Top 1
+    --         1, 5, 6, --Top 2
+    --         8, 4, 3, --Bottom 1
+    --         3, 7, 8, --Bottom 2
+    --         8, 5, 1, --Left 1
+    --         1, 4, 8, --Left 2
+    --         2, 6, 7, --Right 1
+    --         7, 3, 2 --Right 2
+    --     },
+    --     {
+    --         Vector3.new(0, 0, -1),
+    --         Vector3.new(0, 0, 1),
+    --         Vector3.new(0, 1, 0),
+    --         Vector3.new(0, -1, 0),
+    --         Vector3.new(-1, 0, 0),
+    --         Vector3.new(1, 0, 0),
+    --     },
+    --     {1, 1, 2, 2, 3, 3, 4, 4, 5, 5, 6, 6}
+    -- )
     
-    local newCube2 = Mesh.new(
-        {
-            Vector4.new(-1,  1, -8),
-            Vector4.new( 1,  1, -8),
-            Vector4.new( 1, -1, -8),
-            Vector4.new(-1, -1, -8),
+    -- local newCube2 = Mesh.new(
+    --     {
+    --         Vector4.new(-1,  1, -8),
+    --         Vector4.new( 1,  1, -8),
+    --         Vector4.new( 1, -1, -8),
+    --         Vector4.new(-1, -1, -8),
 
-            Vector4.new(-1,  1, -7),
-            Vector4.new( 1,  1, -7),
-            Vector4.new( 1, -1, -7),
-            Vector4.new(-1, -1, -7),
-        },
-        {
-            1, 2, 3, --Front 1
-            3, 4, 1, --Font 2
-            7, 6, 5, --Back 1
-            5, 8, 7, --Back 2
-            6, 2, 1, --Top 1
-            1, 5, 6, --Top 2
-            8, 4, 3, --Bottom 1
-            3, 7, 8, --Bottom 2
-            8, 5, 1, --Left 1
-            1, 4, 8, --Left 2
-            2, 6, 7, --Right 1
-            7, 3, 2 --Right 2
-        },
-        {
-            Vector3.new(0, 0, -1),
-            Vector3.new(0, 0, 1),
-            Vector3.new(0, 1, 0),
-            Vector3.new(0, -1, 0),
-            Vector3.new(-1, 0, 0),
-            Vector3.new(1, 0, 0),
-        },
-        {1, 1, 2, 2, 3, 3, 4, 4, 5, 5, 6, 6}
-    )
+    --         Vector4.new(-1,  1, -7),
+    --         Vector4.new( 1,  1, -7),
+    --         Vector4.new( 1, -1, -7),
+    --         Vector4.new(-1, -1, -7),
+    --     },
+    --     {
+    --         1, 2, 3, --Front 1
+    --         3, 4, 1, --Font 2
+    --         7, 6, 5, --Back 1
+    --         5, 8, 7, --Back 2
+    --         6, 2, 1, --Top 1
+    --         1, 5, 6, --Top 2
+    --         8, 4, 3, --Bottom 1
+    --         3, 7, 8, --Bottom 2
+    --         8, 5, 1, --Left 1
+    --         1, 4, 8, --Left 2
+    --         2, 6, 7, --Right 1
+    --         7, 3, 2 --Right 2
+    --     },
+    --     {
+    --         Vector3.new(0, 0, -1),
+    --         Vector3.new(0, 0, 1),
+    --         Vector3.new(0, 1, 0),
+    --         Vector3.new(0, -1, 0),
+    --         Vector3.new(-1, 0, 0),
+    --         Vector3.new(1, 0, 0),
+    --     },
+    --     {1, 1, 2, 2, 3, 3, 4, 4, 5, 5, 6, 6}
+    -- )
 
     -- table.insert(cubes, newCube1)
     -- table.insert(cubes, newCube2)
@@ -248,6 +248,8 @@ local function renderCube()
     -- assert()
 
 end
+
+local g = 0
 
 local function renderFrame()
 
@@ -276,6 +278,13 @@ local function renderFrame()
                 transformedVertices[vertexIndex2],
                 transformedVertices[vertexIndex3],
             }
+
+            if g == 0 and meshIndex == 0 then
+                
+                print(unpack(triVertices))
+
+            end
+            
 
             local normal = mesh:GetNormal(faceIndex)
             local brightness = light:GetBrightness(normal, 1)

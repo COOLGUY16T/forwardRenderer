@@ -1,4 +1,6 @@
 local Matrix4 = require("matrix4")
+local Vector3 = require("vector3")
+local Vector4 = require("vector4")
 
 local Mesh = {}
 Mesh.__index = Mesh
@@ -10,6 +12,18 @@ Mesh.__index = Mesh
 --FaceNormalIndices: A table of numbers where each number denotes the index of the normal in the FaceNormals table that the corresponding face in FaceVertexIndices has
 --Name: An optional name for the mesh
 function Mesh.new(Vertices, FaceVertexIndices, FaceNormals, FaceNormalIndices, Name)
+    
+    for _, vertex in pairs(Vertices) do
+    
+        assert(getmetatable(vertex) == Vector4, "All elements of Vertices must be Vector4s, got " ..  type(vertex))
+
+    end
+
+    for _, normal in pairs(FaceNormals) do
+    
+        assert(getmetatable(normal) == Vector3, "All elements of FaceNormals must be Vector3s, got " ..  type(normal))
+
+    end
 
     local newMesh = {}
     newMesh._Vertices = Vertices

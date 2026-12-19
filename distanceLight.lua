@@ -67,7 +67,7 @@ function DistanceLight:GetBrightness(Normal, Albedo)
     --Change to assert!!!!
     if getmetatable(Normal) ~= Vector3 then
         
-        error("Normal must be a Vector3")
+        error("Normal must be a Vector3, got " .. type(Normal))
 
     end
 

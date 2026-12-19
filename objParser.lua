@@ -1,6 +1,6 @@
 local Mesh = require("mesh")
-local Vector3 = require("Vector3")
-local Vector4 = require("Vector4")
+local Vector3 = require("vector3")
+local Vector4 = require("vector4")
 
 local ObjParser = {}
 
@@ -148,6 +148,7 @@ function ObjParser.ToMeshes(FileName)
             table.insert(vertices4d, Vector4.new(unpack(vertex3:GetElements())))
 
         end
+
         local newMesh = Mesh.new(
             vertices4d,
             meshFaceVertexIndices,
@@ -155,17 +156,15 @@ function ObjParser.ToMeshes(FileName)
             meshFaceNormalIndices,
             currentMeshName
         )
+        
         table.insert(createdMeshes, newMesh)
 
-        for _, list in pairs({meshVertices, meshFaceNormals, meshFaceNormalIndices, meshFaceVertexIndices, globalToMeshVertexIndexMapping, fileToGlobalVertexIndexMapping}) do
-        
-            for key in pairs(list) do
-            
-                list[key] = nil
-
-            end
-
-        end
+        meshVertices = {}
+        meshFaceNormals = {}
+        meshFaceNormalIndices = {}
+        meshFaceVertexIndices = {}
+        globalToMeshVertexIndexMapping = {}
+        fileToGlobalVertexIndexMapping = {}
 
     end
 
