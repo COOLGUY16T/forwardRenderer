@@ -151,7 +151,22 @@ local function importObj()
     local fileMeshes = ObjParser.ToMeshes(fileName)
     for _, mesh in pairs(fileMeshes) do
     
-        print(mesh.Name)
+        -- print(mesh.Name)
+        -- for k, v in pairs(mesh) do
+        
+        --     print("---")
+        --     print(k)
+        --     if type(v) == "table" then
+                
+        --         for j, w in pairs(v) do
+                
+        --             print(j, w)
+
+        --         end
+
+        --     end
+
+        -- end
         table.insert(cubes, mesh)
 
     end
@@ -273,18 +288,18 @@ local function renderFrame()
         --Loop through each face of the mesh
         for faceIndex, vertexIndex1, vertexIndex2, vertexIndex3 in mesh:ThroughFaces() do
 
+            -- if faceIndex ~= 4 then
+                
+                -- print("f", faceIndex, vertexIndex1, vertexIndex2, vertexIndex3)
+                -- goto continue2
+
+            -- end
+
             local triVertices = {
                 transformedVertices[vertexIndex1],
                 transformedVertices[vertexIndex2],
                 transformedVertices[vertexIndex3],
             }
-
-            if g == 0 and meshIndex == 0 then
-                
-                print(unpack(triVertices))
-
-            end
-            
 
             local normal = mesh:GetNormal(faceIndex)
             local brightness = light:GetBrightness(normal, 1)
@@ -396,9 +411,9 @@ local function renderFrame()
                     column = column + 1
 
                 end
-
+                
                 ::continue::
-
+                
             end
 
             ::continue2::
@@ -436,7 +451,7 @@ function love.draw()
 
     local width, height = love.graphics.getDimensions()
     image:replacePixels(imageData)
-    love.graphics.setColor(0.05, 0.05, 0.05, 1)
+    love.graphics.setColor(0.95, 0.95, 0.95, 1)
     love.graphics.rectangle("fill", 0, 0, imageSizeX,imageSizeY)
     love.graphics.setColor(1, 1, 1, 1)
     love.graphics.draw(image, 0, 0, 0, 1, 1)--width / imageSizeX, height / imageSizeY)

@@ -47,6 +47,20 @@ function table.key(Table, Value)
 
 end
 
+--Returns a shallow copy of Table
+function table.clone(Table)
+
+    local newTable = {}
+    for k, v in pairs(Table) do
+    
+        newTable[k] = v
+
+    end
+
+    return newTable
+
+end
+
 --Returns a table that contains all of the declared vertices in the file and returns a similar table for the vertex normals
 local function getVerticesAndNormals(FileName)
 
@@ -106,6 +120,7 @@ local function getTriNormal(Vertices, VertexNormals)
     end
 
     -- Flip the vector if it is the opposite direction to the vertex normals
+    
     local givenNormalsAverage = (1 / 3) * (VertexNormals[1] + VertexNormals[2] + VertexNormals[3])
     local dotProduct = crossProduct:Dot(givenNormalsAverage)
     if dotProduct < 0 then
@@ -117,6 +132,8 @@ local function getTriNormal(Vertices, VertexNormals)
     return crossProduct:Unit()
 
 end
+
+print(string.split("1//3", "/"))
 
 --Returns a table of meshes created from the OBJ file at the given path
 function ObjParser.ToMeshes(FileName)
@@ -135,7 +152,7 @@ function ObjParser.ToMeshes(FileName)
     -- Dictionary that maps the global file-level index of a vertex (the key) to the the mesh-level index of that vertex (the value)
     local globalToMeshVertexIndexMapping = {}
     -- Inverse of the mapping provided by globalToMeshVertexIndexMapping
-    local fileToGlobalVertexIndexMapping = {}
+    local meshToGlobalVertexIndexMapping = {}
 
     local lineIndex = 1
 
@@ -164,7 +181,7 @@ function ObjParser.ToMeshes(FileName)
         meshFaceNormalIndices = {}
         meshFaceVertexIndices = {}
         globalToMeshVertexIndexMapping = {}
-        fileToGlobalVertexIndexMapping = {}
+        meshToGlobalVertexIndexMapping = {}
 
     end
 
@@ -204,49 +221,72 @@ function ObjParser.ToMeshes(FileName)
             for index = 2, #parts do
             
                 local vertexInfo = string.split(parts[index], "/")
-                local positionIndex = tonumber(vertexInfo[1])
 
+                for i, number in pairs(table.clone(vertexInfo)) do
+                
+                    assert(tonumber(number), "vertexInfo[" .. i .. "] must be a number.")
+                    vertexInfo[i] = tonumber(number)
+
+                end
+
+                local positionIndex = tonumber(vertexInfo[1])
+                
                 -- Check that vertex information contains at least a position
+
+                if positionIndex < 0 then
+                    
+                    positionIndex = #globalVertices + 1 - positionIndex
+
+                end
+
                 assert(positionIndex and #tostring(positionIndex) > 0, "positionIndex must exist.")
                 
                 -- Add this vertex to the mesh if it hasn't been added already
                 if not(globalToMeshVertexIndexMapping[positionIndex]) then
                     
                     globalToMeshVertexIndexMapping[positionIndex] = #meshVertices + 1
-                    fileToGlobalVertexIndexMapping[#meshVertices + 1] = positionIndex
-
+                    meshToGlobalVertexIndexMapping[#meshVertices + 1] = positionIndex
                     table.insert(meshVertices, Vector3.new(unpack(globalVertices[positionIndex])))
 
                 end
 
-                if vertexInfo[3] then
+                -- If vertex description contains a normal, add it to the face normals table
+                local normalIndex = vertexInfo[3]
+                if normalIndex then
 
                     assert(tonumber(vertexInfo[3]), "vertexInfo[3] must be a number.")
-                    faceVertexNormals[globalToMeshVertexIndexMapping[positionIndex]] = globalNormals[vertexInfo[3]]
+
+                    if normalIndex < 0 then
+                        
+                        normalIndex = #globalNormals + 1 - normalIndex
+
+                    end
+
+                    table.insert(faceVertexNormals, globalNormals[normalIndex])
 
                 end
 
                 table.insert(faceVertexIndices, globalToMeshVertexIndexMapping[positionIndex])
-
+                
             end
 
             --Fan triangulate the face and add it to the final mesh table
-            for index = 2, #faceVertexIndices - 1 do
+            for faceVertexIndex = 2, #faceVertexIndices - 1 do
             
-                local triVertexIndices = {1, index, index + 1}
+                local triVertexIndices = {1, faceVertexIndex, faceVertexIndex + 1}
                 local triVertices = {}
                 local triVertexNormals = {}
 
-                for _, meshVertexIndex in pairs(triVertexIndices) do
+                for _, triVertexIndex in pairs(triVertexIndices) do
 
-                    table.insert(triVertices, Vector3.new(unpack(globalVertices[fileToGlobalVertexIndexMapping[meshVertexIndex]])))
-                    table.insert(triVertexNormals, faceVertexNormals[meshVertexIndex])
-                    table.insert(meshFaceVertexIndices, meshVertexIndex)
+                    table.insert(triVertices, Vector3.new(unpack(globalVertices[meshToGlobalVertexIndexMapping[faceVertexIndices[triVertexIndex]]])))
+                    table.insert(triVertexNormals, Vector3.new(unpack(faceVertexNormals[triVertexIndex])))
+                    table.insert(meshFaceVertexIndices, faceVertexIndices[triVertexIndex])
 
                 end
 
                 local triNormal = getTriNormal(triVertices, #triVertexNormals ~= 0 and triVertexNormals or nil)
-                
+
                 -- If the normal already exists in the meshFaceNormals table, use its index
                 -- otherwise, add this normal to the meshFaceNormals table and use the new index
                 local normalIndex = table.key(meshFaceNormals, triNormal)
