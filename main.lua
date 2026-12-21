@@ -302,7 +302,7 @@ local function renderFrame()
             }
 
             local normal = mesh:GetNormal(faceIndex)
-            local brightness = light:GetBrightness(normal, 1)
+            local brightness = light:CalculateBrightness(normal, 1)
 
             --Convert each world space vertex to camera space, then to clip space
             local clipSpaceVertices = {}

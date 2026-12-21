@@ -1,4 +1,15 @@
--- Class that represents 3 vectors over R
+-- Class that represents 3-vectors over R
+
+---@class Vector3
+---@field X number
+---@field Y number
+---@field Z number
+---@field GetElements fun(self: Vector3): number[]
+---@field Dot fun(self: Vector3): number
+---@field Lerp fun(self: Vector3, OtherVector: Vector3, Alpha: number): Vector3
+---@field Unit fun(self: Vector3): Vector3
+---@field Cross fun(self: Vector3, OtherVector: Vector3): Vector3
+
 local Vector3 = {}
 Vector3.__index = Vector3
 
@@ -59,6 +70,11 @@ Vector3.__eq = function(VectorA, VectorB)
 
 end
 
+--- Creates a new Vector3 with the given components
+---@param X number
+---@param Y number
+---@param Z number
+---@return Vector3
 function Vector3.new(X, Y, Z)
 
     local newVector3 = {}
@@ -92,7 +108,7 @@ function Vector3:Lerp(OtherVector, Alpha)
 
 end
 
---Returns the unit vector of the Vector3
+--Returns a unit vector in the same direction as the Vector3
 function Vector3:Unit()
 
     local magnitude = math.sqrt(self.X ^ 2 + self.Y ^ 2 + self.Z ^ 2)

@@ -1,3 +1,19 @@
+---A class that represents 3D objects
+
+---@class Mesh
+---@field private _Vertices Vector4[]
+---@field private _FaceVertexIndices number[]
+---@field private _Normals Vector3[]
+---@field private _FaceNormalIndices number[]
+---@field private _Albedo number
+---@field Name string?
+---@field Visible boolean
+---@field GetTransformedVertices fun(self: Mesh, Transform: Matrix4): Vector4[]
+---@field GetNormals fun(self: Mesh, N: number): Vector3
+---@field ThroughFaces fun(self: Mesh): fun(): number, number, number, number
+---@field GetAlbedo fun(self: Mesh): number
+---@field SetAlbedo fun(self: Mesh, Albedo: number)
+
 local Matrix4 = require("matrix4")
 local Vector3 = require("vector3")
 local Vector4 = require("vector4")
@@ -5,12 +21,13 @@ local Vector4 = require("vector4")
 local Mesh = {}
 Mesh.__index = Mesh
 
---Creates a new mesh at the origin
---Vertices: A table of the Vector4 vertices of the mesh relative to the origin of the mesh
---FaceVertexIndices: A table where every group of 3 consecutive vertices represents the vertices of one face of the mesh
---FaceNormals: A table of Vector3s where each Vector4 represents the normal of the corresponding face in FaceVertexIndices
---FaceNormalIndices: A table of numbers where each number denotes the index of the normal in the FaceNormals table that the corresponding face in FaceVertexIndices has
---Name: An optional name for the mesh
+---Creates a new mesh at the origin
+---@param Vertices Vector4[] A table of the Vector4 vertices of the mesh relative to the origin of the mesh
+---@param FaceVertexIndices number[] A table where every group of 3 consecutive vertices represents the vertices of one face of the mesh
+---@param FaceNormals Vector3[] A table of Vector3s where each Vector4 represents the normal of the corresponding face in FaceVertexIndices
+---@param FaceNormalIndices number[] A table of numbers where each number denotes the index of the normal in the FaceNormals table that the corresponding face in FaceVertexIndices has
+---@param Name string? An optional identifier for the mesh
+---@return Mesh
 function Mesh.new(Vertices, FaceVertexIndices, FaceNormals, FaceNormalIndices, Name)
     
     for _, vertex in pairs(Vertices) do

@@ -1,9 +1,21 @@
 -- Class that represents a 4x4 matrix that supports matrix operations
+
+---@class Matrix4
+---@field Elements: number[]
+---@field InverseTransform: fun(self: Matrix4): Matrix4 --Returns the Matrix4 that represents the inverse transformation of the Matrix4, if the Matrix4 represents a transformation matrix (containing up, right, and look vector componenets in the 3x3 matrix in the top left, and a translation component in the last column)
+
 local Vector4 = require("vector4")
 
 local Matrix4 = {}
 Matrix4.__index = Matrix4
 
+---Multiplies the two matrices if they Operands are not multiplicatively conformable
+---@param MatrixElements1 number[]
+---@param Rows1 number ---The number of rows in the first matrix
+---@param Columns1 any ---The number of columns in the first matrix
+---@param MatrixElements2 any
+---@param Rows2 any --The number of rows in the second matrix
+---@param Columns2 any --The number of columns in the second matrix
 local function matrixMultiply(MatrixElements1, Rows1, Columns1, MatrixElements2, Rows2, Columns2)
 
     if Columns1 ~= Rows2 then
@@ -88,7 +100,24 @@ Matrix4.__tostring = function(Matrix)
 
 end
 
---Creates a 4x4 matrix with the given elements (M11, M12, M13, and M14 are the elements of the first row)
+---Creates a 4x4 matrix with the given elements (M11, M12, M13, and M14 are the elements of the first row)
+---@param M11 number
+---@param M12 number
+---@param M13 number
+---@param M14 number
+---@param M21 number
+---@param M22 number
+---@param M23 number
+---@param M24 number
+---@param M31 number
+---@param M32 number
+---@param M33 number
+---@param M34 number
+---@param M41 number
+---@param M42 number
+---@param M43 number
+---@param M44 number
+---@return Matrix4
 function Matrix4.new(M11, M12, M13, M14, M21, M22, M23, M24, M31, M32, M33, M34, M41, M42, M43, M44)
 
     local newMatrix = {}
@@ -99,35 +128,19 @@ function Matrix4.new(M11, M12, M13, M14, M21, M22, M23, M24, M31, M32, M33, M34,
 
 end
 
---Returns the 4x4 identity matrix
+---Returns the 4x4 identity matrix
+---@return Matrix4
 function Matrix4.identity()
 
     return Matrix4.new(1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1)
 
 end
 
---Returns the inverse transformation of the matrix if the Matrix4 is a transformation matrix (containing up, right, and look vector componenets in the 3x3 matrix in the top left, and a translation component in the last column)
-function Matrix4:InverseTransform()
-
-    local elements = self.Elements
-    local rx, ry, rz = elements[1], elements[5], elements[9]
-    local ux, uy, uz = elements[2], elements[6], elements[10]
-    local bx, by, bz = elements[3], elements[7], elements[11]
-
-    local m11, m12, m13 = rx, ry, rz
-    local m21, m22, m23 = ux, uy, uz
-    local m31, m32, m33 = bx, by, bz
-
-    local position = Vector4.new(elements[4], elements[8], elements[12])
-    local m14, m24, m34 = -Vector4.new(rx, ry, rz):Dot(position), -Vector4.new(ux, uy, uz):Dot(position), -Vector4.new(bx, by, bz):Dot(position)
-    local m41, m42, m43, m44 = 0, 0, 0, 1
-
-    local inverse = Matrix4.new(m11, m12, m13, m14, m21, m22, m23, m24, m31, m32, m33, m34, m41, m42, m43, m44)
-    return inverse
-
-end
-
---Provides a transformation matrix with the rotational components providing an intrinsic rotation in the order X,Y,Z about the axes through the angles givben in radians
+---Provides a transformation matrix with the rotational components providing an intrinsic rotation in the order X,Y,Z about the axes through the angles givben in radians
+---@param AngleX number
+---@param AngleY number
+---@param AngleZ number
+---@return Matrix4
 function Matrix4.Rotation(AngleX, AngleY, AngleZ)
         
     local sinX = math.sin(AngleX)
@@ -148,7 +161,11 @@ function Matrix4.Rotation(AngleX, AngleY, AngleZ)
 
 end
 
---Returns a matrix that represents a translation with the given components
+---Returns a matrix that represents a translation with the given components
+---@param X number
+---@param Y number
+---@param Z number
+---@return Matrix4
 function Matrix4.Translation(X, Y, Z)
 
     return Matrix4.new(
@@ -157,6 +174,27 @@ function Matrix4.Translation(X, Y, Z)
         0, 0, 1, Z,
         0, 0, 0, 1
     )
+
+end
+
+--Returns the Matrix4 that represents the inverse transformation of the Matrix4, if the Matrix4 represents a transformation matrix (containing up, right, and look vector componenets in the 3x3 matrix in the top left, and a translation component in the last column)
+function Matrix4:InverseTransform()
+
+    local elements = self.Elements
+    local rx, ry, rz = elements[1], elements[5], elements[9]
+    local ux, uy, uz = elements[2], elements[6], elements[10]
+    local bx, by, bz = elements[3], elements[7], elements[11]
+
+    local m11, m12, m13 = rx, ry, rz
+    local m21, m22, m23 = ux, uy, uz
+    local m31, m32, m33 = bx, by, bz
+
+    local position = Vector4.new(elements[4], elements[8], elements[12])
+    local m14, m24, m34 = -Vector4.new(rx, ry, rz):Dot(position), -Vector4.new(ux, uy, uz):Dot(position), -Vector4.new(bx, by, bz):Dot(position)
+    local m41, m42, m43, m44 = 0, 0, 0, 1
+
+    local inverse = Matrix4.new(m11, m12, m13, m14, m21, m22, m23, m24, m31, m32, m33, m34, m41, m42, m43, m44)
+    return inverse
 
 end
 

@@ -1,10 +1,22 @@
---A collection of information that describes a 3D view
+--A class that describes 3D viewpoints
+
+---@class Camera
+---@field FovAngle number
+---@field NearPlaneDistance number
+---@field FarPlaneDistance number
+---@field Transform Matrix4
+---@field ProjectionMatrix fun(self: Camera): Matrix4
 
 local Matrix4 = require("matrix4")
 
 local Camera = {}
 Camera.__index = Camera
 
+--- Creates a new Camera with the given FovAngle, NearPlaneDistance, and FarPlaneDistance
+---@param FovAngle number The horizontal complete (not half) field of view angle
+---@param NearPlaneDistance number The perpendicular distance from the camera's position to its near plane
+---@param FarPlaneDistance number The perpendicular distance from the camera's position to its far plane
+---@return Camera
 function Camera.new(FovAngle, NearPlaneDistance, FarPlaneDistance)
 
     assert(NearPlaneDistance <= FarPlaneDistance, "NearPlaneDistance must be less than FarPlaneDistance.")

@@ -1,4 +1,13 @@
---A class that represents a distance delta light
+--A class that represents a delta distance light
+
+---@class DistanceLight
+---@field private _Direction Vector3
+---@field private _Intensity number
+---@field GetIntensity fun(self: DistanceLight): number
+---@field SetIntensity fun(self: DistanceLight, Intensity: number)
+---@field GetDirection fun(self: DistanceLight): Vector3
+---@field SetDirection fun(self: DistanceLight, Direction: Vector3)
+---@field CalculateBrightness fun(self:DistanceLight, Normal: Vector3, Albedo: number): number
 
 local Vector3 = require("vector3")
 
@@ -6,8 +15,9 @@ local DistanceLight = {}
 DistanceLight.__index = DistanceLight
 
 --Creates a new DistanceLight with the given Direction and Intensity
---Direction: The 3D direction of the DistanceLight
---Intensity: The brightness of the DistanceLight
+---@param Direction Vector3 The 3D direction of the DistanceLight
+---@param Intensity number The brightness of the DistanceLight, ranges from 0 to 1 inclusive
+---@return DistanceLight
 function DistanceLight.new(Direction, Intensity)
 
     local newDistanceLight = {}
@@ -62,20 +72,10 @@ function DistanceLight:SetDirection(Direction)
 end
 
 --Calculates the brightness value (0-1) of a surface illuminated by the DistanceLight using diffuse shading
-function DistanceLight:GetBrightness(Normal, Albedo)
+function DistanceLight:CalculateBrightness(Normal, Albedo)
 
-    --Change to assert!!!!
-    if getmetatable(Normal) ~= Vector3 then
-        
-        error("Normal must be a Vector3, got " .. type(Normal))
-
-    end
-
-    if type(Albedo) ~= "number" then
-        
-        error("Albedo must be a Vector3")
-
-    end
+    assert(getmetatable(Normal) == Vector3, "Normal must be a Vector3, got " .. type(Normal))
+    assert(type(Albedo) == "number", "Albedo must be a number")
     
     Normal = Normal:Unit()
     return Albedo / math.pi * self._Intensity * math.max(Normal:Dot(self._Direction), 0)

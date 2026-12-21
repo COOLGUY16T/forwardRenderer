@@ -1,4 +1,15 @@
--- Class that represents 4 vectors over R
+-- Class that represents 4-vectors over R
+
+---@class Vector4
+---@field X number
+---@field Y number
+---@field Z number
+---@field W number
+---@field GetElements fun(self: Vector4): number[]
+---@field Dot fun(self: Vector4, OtherVector: Vector4): number
+---@field Lerp fun(self: Vector4, OtherVector: Vector4, Alpha: number): Vector4
+---@field WDivide fun(self: Vector4): Vector4
+
 local Vector4 = {}
 Vector4.__index = Vector4
 
@@ -52,6 +63,12 @@ Vector4.__mul = function(OperandA, OperandB)
 
 end
 
+--- Creates a new Vector4 with the given components
+---@param X number
+---@param Y number
+---@param Z number
+---@param W number?
+---@return Vector4
 function Vector4.new(X, Y, Z, W)
 
     if X and Y and Z then
@@ -84,7 +101,7 @@ function Vector4:GetElements()
 
 end
 
---Returns the dot product of the Vector4 and OtherVector (excluding the W components)
+--- Returns the dot product of "Vector4" and "OtherVector"
 function Vector4:Dot(OtherVector)
 
     return self.X * OtherVector.X + self.Y * OtherVector.Y + self.Z * OtherVector.Z

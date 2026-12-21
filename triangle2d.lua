@@ -1,3 +1,8 @@
+--A class that represents a triangle in 2 dimensions
+
+---@class Triangle2D
+---@
+
 local Vector4 = require("vector4")
 
 local Triangle2D = {}

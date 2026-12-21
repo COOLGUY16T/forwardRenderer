@@ -4,7 +4,10 @@ local Vector4 = require("vector4")
 
 local ObjParser = {}
 
---Returns a table of the segments of Str that appear between the Separator character
+---Returns a table of the segments of Str that appear between the Separator character
+---@param Str string
+---@param Separator string
+---@return string[]
 function string.split(Str, Separator)
 
     assert(type(Str) == "string", "Str must be a string.")
@@ -29,7 +32,10 @@ function string.split(Str, Separator)
 
 end
 
---Returns the key of the first occurrence of Value in the table, or nil if none exists
+---Returns the key of the first occurrence of Value in the table, or nil if none exists
+---@param Table table
+---@param Value any
+---@return any?
 function table.key(Table, Value)
 
     assert(Value, "Value must not be nil.")
@@ -47,7 +53,9 @@ function table.key(Table, Value)
 
 end
 
---Returns a shallow copy of Table
+---Returns a shallow copy of Table
+---@param Table table
+---@return table
 function table.clone(Table)
 
     local newTable = {}
@@ -61,7 +69,10 @@ function table.clone(Table)
 
 end
 
---Returns a table that contains all of the declared vertices in the file and returns a similar table for the vertex normals
+---Returns a table that contains all of the declared vertices in the file and returns a similar table for the vertex normals
+---@param FileName string
+---@return table<number, number[]>
+---@return table<number, number[]>
 local function getVerticesAndNormals(FileName)
 
     local lineIndex = 1
@@ -109,6 +120,10 @@ local function getVerticesAndNormals(FileName)
 
 end
 
+---Returns the outward-facing normal of the triangle
+---@param Vertices Vector3[]
+---@param VertexNormals Vector3[]
+---@return Vector3
 local function getTriNormal(Vertices, VertexNormals)
     
     -- Calculate vector perpendicular to edges
@@ -133,9 +148,13 @@ local function getTriNormal(Vertices, VertexNormals)
 
 end
 
-print(string.split("1//3", "/"))
+-- local function earClippingTriangulate()
 
---Returns a table of meshes created from the OBJ file at the given path
+print("YABABABABA", string.split("1//3", "/"))
+
+---Returns a table of meshes created from the OBJ file at the given path
+---@param FileName string
+---@return Mesh[]
 function ObjParser.ToMeshes(FileName)
 
     local createdMeshes = {}
@@ -214,6 +233,7 @@ function ObjParser.ToMeshes(FileName)
 
         if command == "f" then
             
+            local faceVertices = {}
             local faceVertexIndices = {}
             local faceVertexNormals = {}
 
@@ -240,13 +260,14 @@ function ObjParser.ToMeshes(FileName)
                 end
 
                 assert(positionIndex and #tostring(positionIndex) > 0, "positionIndex must exist.")
-                
+                local vertex = Vector3.new(unpack(globalVertices[positionIndex]))
+
                 -- Add this vertex to the mesh if it hasn't been added already
                 if not(globalToMeshVertexIndexMapping[positionIndex]) then
                     
                     globalToMeshVertexIndexMapping[positionIndex] = #meshVertices + 1
                     meshToGlobalVertexIndexMapping[#meshVertices + 1] = positionIndex
-                    table.insert(meshVertices, Vector3.new(unpack(globalVertices[positionIndex])))
+                    table.insert(meshVertices, vertex)
 
                 end
 
@@ -267,6 +288,7 @@ function ObjParser.ToMeshes(FileName)
                 end
 
                 table.insert(faceVertexIndices, globalToMeshVertexIndexMapping[positionIndex])
+                faceVertices[vertex] = globalToMeshVertexIndexMapping[positionIndex]
                 
             end
 
