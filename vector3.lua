@@ -9,6 +9,7 @@
 ---@field Lerp fun(self: Vector3, OtherVector: Vector3, Alpha: number): Vector3
 ---@field Unit fun(self: Vector3): Vector3
 ---@field Cross fun(self: Vector3, OtherVector: Vector3): Vector3
+---@field IsNotZero fun(self: Vector3): boolean
 
 local Vector3 = {}
 Vector3.__index = Vector3
@@ -131,6 +132,12 @@ function Vector3:Cross(OtherVector)
         self.Z * OtherVector.X - self.X * OtherVector.Z,
         self.X * OtherVector.Y - self.Y * OtherVector.X
     )
+
+end
+
+function Vector3:IsNotZero()
+
+    return self.X ~= 0 or self.Y ~= 0 or self.Z ~= 0
 
 end
 

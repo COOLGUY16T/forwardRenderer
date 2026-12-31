@@ -19,7 +19,7 @@ local image = love.graphics.newImage(imageData)
 local viewCam = Camera.new(70, 0.05, 50)
 viewCam.Transform = Matrix4.Translation(0, 0, 20) * viewCam.Transform
 
-local light = DistanceLight.new(Vector3.new(0, 0, -1), 1)
+local light = DistanceLight.new(Vector3.new(0, 1, -1), 1)
 
 local cubes = {}
 

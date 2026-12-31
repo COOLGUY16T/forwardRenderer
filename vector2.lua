@@ -4,9 +4,10 @@
 ---@field X number
 ---@field Y number
 ---@field GetElements fun(self: Vector2): number[]
----@field Dot fun(self: Vector2): number
+---@field Dot fun(self: Vector2, OtherVector): number
 ---@field Lerp fun(self: Vector2, OtherVector: Vector2, Alpha: number): Vector2
 ---@field Unit fun(self: Vector2): Vector2
+---@field Cross fun(self: Vector2, OtherVector): number
 
 local Vector2 = {}
 Vector2.__index = Vector2
@@ -113,6 +114,13 @@ function Vector2:Unit()
     end
     
     return Vector2 * (1 / magnitude)
+
+end
+
+--Returns the cross product of the Vector2 and OtherVector
+function Vector2:Cross(OtherVector)
+
+    return self.X * OtherVector.Y - self.Y * OtherVector.X
 
 end
 
